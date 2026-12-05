@@ -1,0 +1,2954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DokanMind AI — Cash-aware retail intelligence</title>
+<style>
+:root{
+  --ink:#13332b;
+  --muted:#567067;
+  --green:#176b4b;
+  --green-deep:#0e4c3b;
+  --green-soft:#25916b;
+  --teal:#0e7c7b;
+  --bright:#c5edaa;
+  --aqua:#a7f0dc;
+  --paper:#eef5f0;
+  --line:#d5e2d8;
+  --white:#ffffff;
+  --amber:#a36619;
+  --amber-bg:#fff1db;
+  --red:#a83c36;
+  --red-bg:#fbe8e3;
+  --grad-brand:linear-gradient(135deg,#1f9361 0%,#14755b 52%,#0e6264 100%);
+  --grad-brand-hover:linear-gradient(135deg,#24a46d 0%,#178365 52%,#107072 100%);
+  --grad-mint:linear-gradient(125deg,#d6f5dc 0%,#e6f7d7 46%,#cef0ea 100%);
+  --grad-surface:linear-gradient(180deg,rgba(255,255,255,.97) 0%,rgba(246,252,248,.92) 100%);
+  --grad-dark:linear-gradient(135deg,rgba(11,46,38,.96) 0%,rgba(14,62,60,.95) 100%);
+  --shadow-sm:0 2px 6px rgba(14,64,53,.05),0 6px 18px rgba(14,64,53,.05);
+  --shadow-md:0 8px 28px rgba(14,64,53,.1),0 2px 8px rgba(14,64,53,.05);
+  --shadow-lg:0 18px 44px rgba(10,40,34,.2);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:
+    radial-gradient(860px 440px at 90% -4%, rgba(167,240,220,.42), transparent 64%),
+    radial-gradient(680px 420px at 14% 18%, rgba(197,237,170,.36), transparent 66%),
+    radial-gradient(640px 400px at 82% 96%, rgba(250,228,179,.28), transparent 68%),
+    linear-gradient(145deg,#edf7f2 0%,#f5f8ee 46%,#e8f4f1 100%);
+  background-attachment:fixed;
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit}
+button{
+  cursor:pointer;
+  border:0;
+  border-radius:10px;
+  padding:10px 16px;
+  font-weight:650;
+  background:var(--grad-brand);
+  color:#fff;
+  box-shadow:0 3px 10px rgba(14,98,90,.22),inset 0 1px 0 rgba(255,255,255,.2);
+  transition:transform .18s var(--ease),box-shadow .22s var(--ease),background .2s ease,border-color .2s ease;
+}
+button:hover:not(:disabled){
+  background:var(--grad-brand-hover);
+  transform:translateY(-1px);
+  box-shadow:0 8px 22px rgba(14,107,95,.28),inset 0 1px 0 rgba(255,255,255,.26);
+}
+button:active:not(:disabled){
+  transform:translateY(0) scale(.985);
+}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{
+  outline:3px solid #6dd4a6;
+  outline-offset:3px;
+}
+button.secondary{
+  background:linear-gradient(180deg,#ffffff 0%,#f5faf6 100%);
+  color:var(--ink);
+  border:1px solid var(--line);
+  box-shadow:0 1px 3px rgba(14,64,53,.05);
+}
+button.secondary:hover:not(:disabled){
+  background:linear-gradient(180deg,#ffffff 0%,#eaf6ef 100%);
+  border-color:#a9ccb9;
+  box-shadow:0 5px 14px rgba(14,64,53,.09);
+}
+button.small{padding:6px 11px;font-size:12px;border-radius:8px}
+button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+a{color:var(--green);text-decoration-thickness:1.5px;text-underline-offset:3px;transition:color .18s ease}
+a:hover{color:var(--teal)}
+
+/* Shell & Sidebar */
+.shell{
+  --side-w:236px;
+  display:grid;
+  grid-template-columns:var(--side-w) 1fr;
+  min-height:100vh;
+  transition:grid-template-columns .3s var(--ease);
+}
+.shell.collapsed{--side-w:76px}
+.side{
+  background:
+    radial-gradient(280px 240px at 14% 4%, rgba(167,240,220,.2), transparent 68%),
+    radial-gradient(260px 240px at 96% 92%, rgba(197,237,170,.14), transparent 70%),
+    linear-gradient(165deg,#0b2d24 0%,#124436 38%,#0f403f 74%,#082524 100%);
+  color:#eef7f1;
+  padding:26px 16px;
+  position:sticky;
+  top:0;
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  border-right:1px solid rgba(167,240,220,.14);
+  box-shadow:6px 0 28px rgba(8,34,30,.14);
+  z-index:12;
+  overflow:visible;
+  transition:padding .3s var(--ease);
+}
+.side-toggle{
+  position:absolute;
+  top:31px;
+  right:-13px;
+  width:26px;
+  height:26px;
+  padding:0;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(180deg,#ffffff 0%,#eef7f2 100%);
+  color:#114436;
+  border:1px solid #c2dacd;
+  box-shadow:0 3px 10px rgba(8,34,30,.2);
+  z-index:15;
+}
+.side-toggle:hover:not(:disabled){
+  background:linear-gradient(180deg,#ffffff 0%,#dcf3e6 100%);
+  transform:scale(1.08);
+  box-shadow:0 5px 14px rgba(8,34,30,.26);
+}
+.side-toggle svg{
+  width:14px;
+  height:14px;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:2.2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  transition:transform .3s var(--ease);
+}
+.shell.collapsed .side-toggle svg{transform:rotate(180deg)}
+.shell.collapsed .side{padding:26px 12px}
+.shell.collapsed .logo{justify-content:center;padding:0 0 24px}
+.shell.collapsed .logo-text,
+.shell.collapsed .shop,
+.shell.collapsed .navlabel,
+.shell.collapsed .sidefoot,
+.shell.collapsed .nav-text{display:none}
+.shell.collapsed .nav{justify-content:center;padding:11px 0}
+.shell.collapsed .nav:hover:not(:disabled){transform:none}
+.shell.collapsed .nav::after{
+  content:attr(data-tip);
+  position:absolute;
+  left:calc(100% + 12px);
+  top:50%;
+  transform:translateY(-50%) translateX(-4px);
+  background:var(--grad-dark);
+  color:#eef7f2;
+  border:1px solid rgba(167,240,220,.26);
+  border-radius:8px;
+  padding:6px 10px;
+  font-size:12px;
+  font-weight:600;
+  white-space:nowrap;
+  box-shadow:var(--shadow-md);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .16s ease,transform .18s var(--ease);
+  z-index:25;
+}
+.shell.collapsed .nav:hover::after,
+.shell.collapsed .nav:focus-visible::after{
+  opacity:1;
+  transform:translateY(-50%) translateX(0);
+}
+.logo{
+  display:flex;
+  align-items:center;
+  gap:11px;
+  padding:0 6px 26px;
+  font-weight:750;
+  font-size:19px;
+  letter-spacing:-.5px;
+  white-space:nowrap;
+  isolation:isolate;
+}
+.mark-wrap{
+  position:relative;
+  width:37px;
+  height:37px;
+  flex:none;
+}
+.mark-wrap::before{
+  content:'';
+  position:absolute;
+  inset:4px -3px -5px -3px;
+  border-radius:12px;
+  background:linear-gradient(135deg,#d6f7be 0%,#34d399 48%,#14b8a6 100%);
+  filter:blur(10px);
+  opacity:.8;
+  z-index:0;
+  pointer-events:none;
+  transition:opacity .3s var(--ease),transform .3s var(--ease);
+}
+.mark{
+  position:relative;
+  z-index:1;
+  width:100%;
+  height:100%;
+  border-radius:12px;
+  background:var(--bright);
+  color:#0f342a;
+  display:grid;
+  place-items:center;
+  font-size:21px;
+  font-weight:800;
+  transition:transform .3s var(--ease);
+}
+.logo:hover .mark{transform:rotate(6deg) scale(1.05)}
+.logo:hover .mark-wrap::before{opacity:1;transform:scale(1.08)}
+.logo small{
+  display:block;
+  color:#9dc4b9;
+  font-size:9.5px;
+  letter-spacing:1.6px;
+  text-transform:uppercase;
+  font-weight:550;
+  margin-top:1px;
+}
+.shop{
+  padding:13px 14px;
+  border:1px solid rgba(167,240,220,.22);
+  background:linear-gradient(135deg,rgba(255,255,255,.08) 0%,rgba(167,240,220,.04) 100%);
+  backdrop-filter:blur(8px);
+  border-radius:12px;
+  margin-bottom:24px;
+  position:relative;
+  overflow:hidden;
+}
+.shop::before{
+  content:'';
+  position:absolute;
+  inset:0 auto 0 0;
+  width:3px;
+  background:linear-gradient(180deg,#d8f8bd,#6ad8d1);
+  opacity:.9;
+}
+.shop b{display:block;font-size:14px;letter-spacing:-.2px}
+.shop span{font-size:12px;color:#abd0c5}
+.navlabel{color:#86b3a8;font-size:10px;text-transform:uppercase;letter-spacing:1.6px;margin:10px 10px 8px}
+.nav{
+  width:100%;
+  background:transparent;
+  color:#b9d4cb;
+  text-align:left;
+  margin:3px 0;
+  padding:11px 12px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  font-weight:550;
+  box-shadow:none;
+  position:relative;
+  border-radius:10px;
+}
+.nav:hover:not(:disabled){
+  background:linear-gradient(90deg,rgba(167,240,220,.12),rgba(255,255,255,.04));
+  color:#f0fbf6;
+  transform:translateX(2px);
+  box-shadow:none;
+}
+.nav.active{
+  background:linear-gradient(90deg,rgba(167,240,220,.26) 0%,rgba(22,115,96,.55) 62%,rgba(15,82,84,.4) 100%);
+  color:#edfff7;
+  box-shadow:inset 0 0 0 1px rgba(167,240,220,.26),0 4px 14px rgba(6,28,25,.2);
+}
+.nav.active::before{
+  content:'';
+  position:absolute;
+  left:0;
+  top:7px;
+  bottom:7px;
+  width:3.5px;
+  border-radius:0 4px 4px 0;
+  background:linear-gradient(180deg,#d6f7be,#6ad8d1);
+}
+.nav svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none;transition:transform .2s var(--ease)}
+.nav.active svg{transform:scale(1.06)}
+.sidefoot{margin-top:auto;font-size:11px;color:#95bbb1;padding:12px 8px;border-top:1px solid rgba(167,240,220,.12)}
+
+/* Main workspace & Header */
+.main{min-width:0;padding:0 32px 42px;max-width:1600px;width:100%;margin:0 auto;align-self:start}
+.top{
+  min-height:74px;
+  padding:12px 0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  border-bottom:1px solid rgba(190,214,202,.7);
+  gap:10px 14px;
+}
+.top>div:first-child{min-width:0;line-height:1.4}
+.eyebrow{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-weight:700}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  border-radius:999px;
+  padding:4px 10px;
+  font-size:11px;
+  background:linear-gradient(135deg,#e2f5e6 0%,#d7f0eb 100%);
+  color:#175a46;
+  font-weight:700;
+  white-space:nowrap;
+  border:1px solid rgba(20,117,91,.16);
+}
+.badge.warn{background:linear-gradient(135deg,#fff3db 0%,#fde7c2 100%);color:#945614;border-color:rgba(180,108,22,.22)}
+.badge.danger{background:linear-gradient(135deg,#fdeae5 0%,#fadad2 100%);color:var(--red);border-color:rgba(168,60,54,.22)}
+.demo-pill{position:relative}
+.demo-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#22c58b,#0d9488);
+  display:inline-block;
+  box-shadow:0 0 0 0 rgba(16,185,129,.55);
+  animation:pulseDot 2.2s infinite;
+}
+.topactions{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.topactions button{white-space:nowrap}
+.heading{margin:26px 0 20px;display:flex;justify-content:space-between;align-items:end;gap:12px}
+h1{
+  font-size:31px;
+  letter-spacing:-1.3px;
+  line-height:1.28;
+  padding-block:2px;
+  margin:5px 0 8px;
+  color:#12382e;
+  background:linear-gradient(110deg,#0e2f26 0%,#15684f 56%,#0d7a7b 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+h2{font-size:17px;letter-spacing:-.3px;margin:0 0 5px}
+h3{font-size:14px;margin:0 0 8px}
+p{margin:0 0 10px}
+.muted{color:var(--muted)}
+
+/* Hero Banner */
+.hero{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+  background:
+    radial-gradient(460px 240px at 94% 12%, rgba(255,255,255,.65), transparent 68%),
+    radial-gradient(320px 200px at 8% 100%, rgba(110,224,185,.25), transparent 70%),
+    var(--grad-mint);
+  border:1px solid #b9dec8;
+  border-radius:18px;
+  padding:22px 25px;
+  margin-bottom:20px;
+  box-shadow:0 10px 30px rgba(14,104,88,.09),inset 0 1px 0 rgba(255,255,255,.8);
+  position:relative;
+  overflow:hidden;
+}
+.hero::after{
+  content:'';
+  position:absolute;
+  right:-36px;
+  top:-36px;
+  width:190px;
+  height:190px;
+  border-radius:50%;
+  border:24px solid rgba(14,124,123,.07);
+  pointer-events:none;
+}
+.hero>div{position:relative;z-index:1;flex:1;min-width:0}
+.hero h2{font-size:22px;letter-spacing:-.6px;color:#0f362c}
+.hero .eyebrow{color:#1b6d54;display:inline-flex;align-items:center;gap:6px}
+.hero button,.hero a{position:relative;z-index:1;white-space:nowrap}
+.hero p{margin-bottom:0;color:#275247}
+.hero-bar-wrap{margin-top:12px;max-width:440px}
+.hero-bar-meta{display:flex;justify-content:space-between;font-size:11px;font-weight:650;color:#1f5e4b;margin-bottom:4px}
+.hero-bar{height:7px;background:rgba(14,68,58,.13);border-radius:999px;overflow:hidden}
+.hero-bar>span{
+  display:block;
+  height:100%;
+  border-radius:999px;
+  background:linear-gradient(90deg,#0d8f86 0%,#187c55 50%,#36bf7c 100%);
+  transition:width .55s var(--ease);
+}
+
+/* KPI Metrics & Panels */
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.metric,.panel{
+  background:var(--grad-surface);
+  backdrop-filter:blur(6px);
+  border:1px solid rgba(203,221,210,.9);
+  border-radius:16px;
+  padding:18px 19px;
+  box-shadow:var(--shadow-sm);
+  transition:transform .24s var(--ease),box-shadow .24s var(--ease),border-color .24s ease;
+}
+.metric{
+  position:relative;
+  overflow:hidden;
+  --accent-grad:linear-gradient(90deg,#169c6c 0%,#0e8a88 100%);
+  --corner-glow:rgba(22,156,108,.11);
+}
+.metric::before{
+  content:'';
+  position:absolute;
+  top:0;
+  left:0;
+  right:0;
+  height:3.5px;
+  background:var(--accent-grad);
+}
+.metric::after{
+  content:'';
+  position:absolute;
+  right:-24px;
+  top:-24px;
+  width:96px;
+  height:96px;
+  border-radius:50%;
+  background:radial-gradient(circle,var(--corner-glow) 0%,transparent 70%);
+  pointer-events:none;
+}
+.metric[data-tone="amber"]{
+  --accent-grad:linear-gradient(90deg,#e69222 0%,#d16826 100%);
+  --corner-glow:rgba(230,146,34,.14);
+}
+.metric[data-tone="teal"]{
+  --accent-grad:linear-gradient(90deg,#0d9488 0%,#14a8b8 100%);
+  --corner-glow:rgba(13,148,136,.14);
+}
+.metric[data-tone="warn"]{
+  --accent-grad:linear-gradient(90deg,#dc6538 0%,#c43c3c 100%);
+  --corner-glow:rgba(212,78,60,.14);
+}
+.metric:hover{
+  transform:translateY(-2px);
+  box-shadow:var(--shadow-md);
+  border-color:#b4d2c1;
+}
+.metric .value{
+  font-size:27px;
+  font-weight:780;
+  letter-spacing:-1px;
+  margin:7px 0;
+  white-space:nowrap;
+  font-variant-numeric:tabular-nums;
+  position:relative;
+  z-index:1;
+}
+.metric:not([data-tone]) .value{
+  background:linear-gradient(120deg,#10382d 0%,#147255 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+.metric .hint{font-size:12px;color:var(--muted);position:relative;z-index:1}
+.metric .label{color:var(--muted);font-size:12px;font-weight:650;display:flex;align-items:center;justify-content:space-between;gap:6px;position:relative;z-index:1}
+.metric.flash{animation:cardFlash .65s var(--ease)}
+
+.split{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;margin-bottom:16px}
+.panel{min-width:0;margin-bottom:16px}
+.split .panel{margin-bottom:0}
+.panelhead{display:flex;justify-content:space-between;align-items:start;gap:10px;margin-bottom:13px}
+
+/* Interactive Chart */
+.chart-wrap{position:relative;margin-top:4px}
+.chart{width:100%;height:auto;display:block;min-height:205px;overflow:visible}
+.chart-line{
+  stroke-dasharray:900;
+  stroke-dashoffset:0;
+  animation:chartDraw .7s var(--ease) both;
+}
+.chart-area{animation:fadeSoft .55s var(--ease) both}
+.chart-dot{transition:r .16s var(--ease),stroke-width .16s var(--ease)}
+.chart-dot.active{r:5.2;stroke:#fff;stroke-width:2}
+.chart-guide{transition:opacity .15s ease}
+.chart-hit{cursor:crosshair}
+.chart-tip{
+  position:absolute;
+  top:10px;
+  left:10px;
+  min-width:190px;
+  background:var(--grad-dark);
+  color:#eef7f2;
+  backdrop-filter:blur(10px);
+  border:1px solid rgba(167,240,220,.28);
+  border-radius:12px;
+  padding:10px 12px;
+  font-size:11.5px;
+  box-shadow:var(--shadow-lg);
+  pointer-events:none;
+  opacity:0;
+  transform:translateY(4px) scale(.97);
+  transition:opacity .16s ease,transform .18s var(--ease),left .14s var(--ease),top .14s var(--ease);
+  z-index:6;
+}
+.chart-tip.show{opacity:1;transform:translateY(0) scale(1)}
+.chart-tip-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-weight:750;
+  font-size:12px;
+  padding-bottom:6px;
+  margin-bottom:6px;
+  border-bottom:1px solid rgba(255,255,255,.14);
+}
+.chart-tip-row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:3px 0}
+.chart-tip-row span{display:inline-flex;align-items:center;gap:6px;color:#b8d7ce}
+.chart-tip-row i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.chart-tip-row b{font-variant-numeric:tabular-nums;color:#fff}
+.chart-tip-sub{
+  margin-top:6px;
+  padding-top:6px;
+  border-top:1px dashed rgba(167,240,220,.2);
+  color:#b1d2c8;
+  font-size:11px;
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+}
+.legend{font-size:11px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:100%;margin-right:5px;vertical-align:-1px}
+
+/* Callouts, Rows, Micro-meters */
+.callout{
+  padding:12px 14px;
+  border-radius:11px;
+  background:linear-gradient(135deg,#ebf7ee 0%,#e5f4f1 100%);
+  border:1px solid #cce3d6;
+  margin:11px 0;
+  font-size:13px;
+  transition:background .25s ease,border-color .25s ease;
+}
+.callout.warn{background:linear-gradient(135deg,#fff3dc 0%,#fde8c9 100%);border-color:#efd1a3;color:#7e4c14}
+.listrow{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:12px 6px;
+  border-bottom:1px solid #e7efe9;
+  border-radius:8px;
+  transition:background .18s ease;
+}
+.listrow:hover{background:linear-gradient(90deg,#f3faf5 0%,#f0f8f7 100%)}
+.listrow:last-child{border-bottom:0}
+.listrow b{display:block}
+.listrow small{color:var(--muted)}
+.iconbox{
+  width:38px;
+  height:38px;
+  border-radius:11px;
+  background:linear-gradient(135deg,#ddf6e4 0%,#d1f0ec 100%);
+  border:1px solid rgba(14,124,123,.14);
+  display:grid;
+  place-items:center;
+  font-weight:750;
+  color:#135c49;
+  flex:none;
+}
+.item{display:flex;align-items:center;gap:11px;min-width:0;flex:1}
+.item>div:last-child{min-width:0;flex:1}
+
+/* Visual Mini-Meters & Segmented Bars */
+.meter{
+  height:5px;
+  width:100%;
+  max-width:150px;
+  background:#e9efe5;
+  border-radius:999px;
+  overflow:hidden;
+  margin-top:5px;
+}
+.meter>span{
+  display:block;
+  height:100%;
+  border-radius:999px;
+  background:linear-gradient(90deg,#0d8f86,#28b574);
+  transition:width .5s var(--ease);
+}
+.meter.warn>span{background:linear-gradient(90deg,#d97b1e,#f2b144)}
+.meter.danger>span{background:linear-gradient(90deg,#c73e3a,#ec6c54)}
+
+.segwrap{margin:14px 0 10px}
+.segbar{
+  height:11px;
+  border-radius:999px;
+  background:#e6efe9;
+  overflow:hidden;
+  display:flex;
+  gap:2px;
+  padding:2px;
+}
+.segbar>span{
+  height:100%;
+  border-radius:999px;
+  transition:width .55s var(--ease);
+}
+.seg-reserve{background:linear-gradient(90deg,#d98d2b,#e8ae4d)}
+.seg-spend{background:linear-gradient(90deg,#0e7c7b,#1f9361)}
+.seg-free{background:linear-gradient(90deg,#8fd4a8,#a8e6cf)}
+.seg-legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin-top:7px;
+  font-size:11px;
+  color:var(--muted);
+}
+.seg-legend span{display:inline-flex;align-items:center;gap:5px}
+.seg-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+/* Tables */
+.tablewrap{overflow:auto;border-radius:10px}
+table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
+th{
+  background:linear-gradient(90deg,#edf6f0 0%,#eff6f5 100%);
+  color:var(--muted);
+  font-size:11px;
+  letter-spacing:.25px;
+  font-weight:700;
+  text-transform:uppercase;
+}
+th,td{padding:11px 11px;border-bottom:1px solid #e7efe9}
+td{font-size:13px}
+tbody tr{transition:background .16s ease}
+tbody tr:hover{background:linear-gradient(90deg,#f3faf5 0%,#f0f8f7 100%)}
+tbody tr.row-new{animation:rowHighlight 1.3s var(--ease)}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.positive{color:#157a55}
+.negative{color:#b63d38}
+
+/* Inline flow bars in Forecast table */
+.flowbar{
+  display:inline-block;
+  vertical-align:middle;
+  width:42px;
+  height:5px;
+  background:#e7efe9;
+  border-radius:999px;
+  overflow:hidden;
+  margin-left:7px;
+}
+.flowbar>span{display:block;height:100%;border-radius:999px;transition:width .45s var(--ease)}
+.flowbar.in>span{background:linear-gradient(90deg,#0e8a88,#2cb574)}
+.flowbar.out>span{background:linear-gradient(90deg,#d87e28,#efab48)}
+
+/* Forms */
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:15px 0}
+label{display:block;font-size:12px;font-weight:650;color:var(--muted);margin-bottom:5px}
+input,select{
+  width:100%;
+  min-width:0;
+  border:1px solid #d4dfd1;
+  background:#fff;
+  color:var(--ink);
+  padding:10px 12px;
+  border-radius:9px;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+input:hover,select:hover{border-color:#b7cbb4}
+input:focus,select:focus{
+  border-color:var(--green);
+  box-shadow:0 0 0 3px rgba(23,107,75,.12);
+}
+input[type=range]{padding:0;accent-color:var(--green)}
+.full{grid-column:1/-1}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.subtle{font-size:12px;color:var(--muted)}
+.divider{border-top:1px solid var(--line);margin:17px 0}
+.empty{padding:20px;text-align:center;color:var(--muted)}
+.view[hidden]{display:none}
+.view.entering{animation:viewEnter .36s var(--ease) both}
+
+/* Voice listening visual */
+button.listening{
+  background:linear-gradient(180deg,#c54b42 0%,#a83c36 100%);
+  color:#fff;
+  border-color:transparent;
+  animation:micPulse 1.3s infinite;
+}
+
+/* Toast */
+.toast{
+  position:fixed;
+  bottom:94px;
+  right:24px;
+  background:var(--grad-dark);
+  backdrop-filter:blur(10px);
+  color:#f2fbf7;
+  padding:13px 18px;
+  border-radius:12px;
+  border:1px solid rgba(167,240,220,.28);
+  box-shadow:var(--shadow-lg);
+  z-index:35;
+  max-width:calc(100vw - 44px);
+  display:flex;
+  align-items:center;
+  gap:9px;
+  animation:toastIn .28s var(--ease) both;
+}
+body.on-assistant .toast{bottom:24px}
+.toast::before{
+  content:'';
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#d6f7be,#6ad8d1);
+  flex:none;
+}
+.toast[hidden]{display:none}
+
+.note{font-size:12px;color:var(--muted);margin:12px 0}
+.progress{height:8px;background:#e4eee8;border-radius:8px;overflow:hidden;margin:7px 0}
+.progress span{height:100%;background:linear-gradient(90deg,#0d8f86,#1a845b,#48c784);display:block;border-radius:8px;transition:width .5s var(--ease)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:14px 0}
+.steps>div{
+  background:linear-gradient(145deg,#f1faf3 0%,#e6f5f1 100%);
+  border:1px solid #d2e7dd;
+  padding:14px;
+  border-radius:12px;
+  transition:transform .22s var(--ease),box-shadow .22s var(--ease);
+}
+.steps>div:hover{transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.steps strong{display:block;margin-bottom:4px;color:var(--green-deep)}
+.mobilebrand{display:none}
+.textlink{background:none;color:var(--green);padding:0;font-size:12px;box-shadow:none}
+.textlink:hover:not(:disabled){background:none;box-shadow:none;text-decoration:underline;transform:none}
+.tiny{font-size:10px}
+.pitch h3{margin-top:16px}
+.pillrow{display:flex;gap:7px;flex-wrap:wrap}
+.pillrow button{font-size:12px;border-radius:999px;padding:7px 14px}
+.warntext{color:var(--amber)}
+
+/* Economics visual bar */
+.econ-vis{margin-top:12px;padding:12px;background:linear-gradient(135deg,#f2faf4 0%,#edf7f5 100%);border:1px solid #d5e6dc;border-radius:12px}
+.econ-bar{height:12px;border-radius:999px;background:#e0ece5;overflow:hidden;display:flex;gap:2px;padding:2px}
+.econ-bar>span{height:100%;border-radius:999px;transition:width .5s var(--ease)}
+.econ-var{background:linear-gradient(90deg,#d88a28,#edb24e)}
+.econ-fix{background:linear-gradient(90deg,#5b7b76,#7c9d98)}
+.econ-sur{background:linear-gradient(90deg,#0d8f86,#26a66c)}
+.econ-def{background:linear-gradient(90deg,#c5423a,#e36b58)}
+
+/* Keyframes */
+@keyframes viewEnter{
+  from{opacity:0;transform:translateY(8px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes chartDraw{
+  from{stroke-dashoffset:900}
+  to{stroke-dashoffset:0}
+}
+@keyframes fadeSoft{
+  from{opacity:0}
+  to{opacity:1}
+}
+@keyframes pulseDot{
+  0%,100%{box-shadow:0 0 0 0 rgba(34,152,100,.5)}
+  60%{box-shadow:0 0 0 6px rgba(34,152,100,0)}
+}
+@keyframes micPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(197,75,66,.45)}
+  65%{box-shadow:0 0 0 10px rgba(197,75,66,0)}
+}
+@keyframes toastIn{
+  from{opacity:0;transform:translateY(12px) scale(.96)}
+  to{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes cardFlash{
+  0%{box-shadow:0 0 0 0 rgba(23,107,75,.28),var(--shadow-sm);border-color:#72b992}
+  100%{box-shadow:var(--shadow-sm);border-color:var(--line)}
+}
+/* Language Toggle & Transition */
+.lang-switch{
+  position:relative;
+  display:inline-grid;
+  grid-template-columns:1fr 1fr;
+  align-items:center;
+  background:linear-gradient(180deg,#ffffff 0%,#f0f7f2 100%);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:2.5px;
+  box-shadow:0 1px 3px rgba(14,64,53,.06);
+  isolation:isolate;
+}
+.lang-thumb{
+  position:absolute;
+  top:2.5px;
+  bottom:2.5px;
+  left:2.5px;
+  width:calc(50% - 2.5px);
+  border-radius:999px;
+  background:var(--grad-brand);
+  box-shadow:0 2px 8px rgba(14,107,95,.28);
+  transition:transform .3s var(--ease);
+  z-index:0;
+  pointer-events:none;
+}
+.lang-switch[data-lang="bn"] .lang-thumb{transform:translateX(100%)}
+.lang-btn{
+  position:relative;
+  z-index:1;
+  background:transparent;
+  color:var(--muted);
+  box-shadow:none;
+  border-radius:999px;
+  padding:4.5px 10px;
+  font-size:11.5px;
+  font-weight:700;
+  line-height:1.15;
+  min-width:44px;
+  text-align:center;
+  transition:color .24s ease;
+}
+.lang-btn:hover:not(:disabled){background:transparent;box-shadow:none;transform:none;color:var(--ink)}
+.lang-btn.active,.lang-btn.active:hover{color:#fff}
+.shell.lang-swap .main,.shell.lang-swap .side{animation:langSwap .28s var(--ease) both}
+
+/* Floating Assistant AI Icon */
+.ai-fab-wrap{
+  position:fixed;
+  bottom:24px;
+  right:24px;
+  z-index:30;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  transition:opacity .24s ease,transform .28s var(--ease);
+}
+.ai-fab-wrap.is-hidden{
+  opacity:0;
+  pointer-events:none;
+  transform:translateY(14px) scale(.88);
+}
+.ai-fab-label{
+  background:var(--grad-dark);
+  color:#eef9f3;
+  border:1px solid rgba(167,240,220,.28);
+  padding:8px 13px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:650;
+  white-space:nowrap;
+  box-shadow:var(--shadow-md);
+  opacity:0;
+  transform:translateX(8px);
+  pointer-events:none;
+  transition:opacity .22s ease,transform .24s var(--ease);
+}
+.ai-fab-wrap:hover .ai-fab-label,
+.ai-fab-wrap:focus-within .ai-fab-label{
+  opacity:1;
+  transform:translateX(0);
+}
+.ai-fab-btn-shell{
+  position:relative;
+  width:58px;
+  height:58px;
+}
+.ai-fab-btn-shell::before{
+  content:'';
+  position:absolute;
+  inset:5px -4px -6px -4px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#c5edaa 0%,#22c58b 48%,#0d9488 100%);
+  filter:blur(13px);
+  opacity:.78;
+  z-index:0;
+  pointer-events:none;
+  transition:opacity .28s var(--ease),transform .28s var(--ease);
+}
+.ai-fab{
+  position:relative;
+  z-index:1;
+  width:58px;
+  height:58px;
+  padding:0;
+  border-radius:50%;
+  background:#d4f1e8;
+  color:#15696f;
+  display:grid;
+  place-items:center;
+  border:2px solid rgba(255,255,255,.92);
+  box-shadow:0 8px 22px rgba(11,56,43,.22),inset 0 1px 0 rgba(255,255,255,.75);
+  transition:transform .26s var(--ease),background .2s ease,box-shadow .26s var(--ease);
+}
+.ai-fab:hover:not(:disabled){
+  background:#c7ede1;
+  transform:translateY(-3px) scale(1.07);
+  box-shadow:0 12px 28px rgba(11,68,54,.3),inset 0 1px 0 rgba(255,255,255,.85);
+}
+.ai-fab-wrap:hover .ai-fab-btn-shell::before{
+  opacity:1;
+  transform:scale(1.12);
+}
+.ai-fab svg{width:38px;height:38px}
+.ai-fab-dot{
+  position:absolute;
+  top:2px;
+  right:2px;
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:#c5edaa;
+  border:2px solid #0e3b2e;
+  box-shadow:0 0 0 0 rgba(197,237,170,.65);
+  animation:pulseDot 2.2s infinite;
+  z-index:2;
+}
+
+/* AI Conversation Page */
+#assistant:not([hidden]){
+  display:flex;
+  flex-direction:column;
+  min-height:calc(100vh - 116px);
+}
+.ai-context{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:14px;
+}
+.ai-stat-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 12px;
+  border-radius:999px;
+  background:linear-gradient(135deg,#f1faf3 0%,#e8f5f2 100%);
+  border:1px solid #cde2d6;
+  font-size:12px;
+  color:var(--ink);
+  font-variant-numeric:tabular-nums;
+}
+.ai-stat-pill b{color:var(--green-deep)}
+.ai-chat-panel{
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  min-height:420px;
+  padding:0;
+  overflow:hidden;
+}
+.ai-chat-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:15px 20px;
+  background:linear-gradient(135deg,#e4f5df 0%,#d5f1ec 100%);
+  border-bottom:1px solid #c6e1d4;
+}
+.ai-chat-id{display:flex;align-items:center;gap:11px}
+.ai-avatar{
+  width:40px;
+  height:40px;
+  border-radius:12px;
+  background:#d4f1e8;
+  color:#15696f;
+  border:1px solid rgba(21,105,111,.18);
+  display:grid;
+  place-items:center;
+  flex:none;
+  box-shadow:0 4px 12px rgba(14,107,95,.16);
+}
+.ai-avatar svg{width:28px;height:28px}
+.ai-messages{
+  padding:20px;
+  display:flex;
+  flex-direction:column;
+  flex:1;
+  gap:14px;
+  min-height:260px;
+  max-height:calc(100vh - 410px);
+  overflow-y:auto;
+  background:linear-gradient(180deg,rgba(247,252,248,.6) 0%,rgba(255,255,255,.9) 100%);
+}
+.ai-msg{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  max-width:84%;
+  animation:viewEnter .26s var(--ease) both;
+}
+.ai-msg.user{
+  align-self:flex-end;
+  flex-direction:row-reverse;
+}
+.ai-msg-av{
+  width:32px;
+  height:32px;
+  border-radius:10px;
+  background:#d4f1e8;
+  color:#15696f;
+  border:1px solid rgba(21,105,111,.16);
+  display:grid;
+  place-items:center;
+  flex:none;
+  margin-top:2px;
+}
+.ai-msg-av svg{width:22px;height:22px}
+.ai-bubble{
+  padding:12px 15px;
+  border-radius:15px;
+  font-size:13.5px;
+  line-height:1.55;
+  background:#fff;
+  border:1px solid #d7e5dc;
+  box-shadow:0 2px 8px rgba(14,64,53,.05);
+}
+.ai-msg.user .ai-bubble{
+  background:var(--grad-brand);
+  color:#fff;
+  border-color:transparent;
+  border-bottom-right-radius:5px;
+  box-shadow:0 4px 14px rgba(14,98,90,.2);
+}
+.ai-msg.bot .ai-bubble{border-top-left-radius:5px}
+.ai-bubble ul{margin:6px 0 2px;padding-left:18px}
+.ai-bubble li{margin:3px 0}
+.ai-bubble p:last-child{margin-bottom:0}
+.ai-msg-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin-top:10px;
+}
+.ai-msg-actions button{
+  font-size:11.5px;
+  padding:5px 10px;
+  border-radius:999px;
+}
+.ai-time{
+  font-size:10.5px;
+  color:var(--muted);
+  margin-top:4px;
+}
+.ai-msg.user .ai-time{text-align:right}
+.ai-typing{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:4px 2px;
+}
+.ai-typing i{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#177855;
+  display:inline-block;
+  animation:typingDot 1.1s infinite ease-in-out;
+}
+.ai-typing i:nth-child(2){animation-delay:.16s}
+.ai-typing i:nth-child(3){animation-delay:.32s}
+.ai-chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:7px;
+  padding:12px 18px;
+  border-top:1px solid #e3ede6;
+  background:#f6faf7;
+}
+.ai-chip{
+  background:#fff;
+  color:var(--ink);
+  border:1px solid #cfe0d5;
+  border-radius:999px;
+  padding:6px 12px;
+  font-size:12px;
+  font-weight:550;
+  box-shadow:none;
+}
+.ai-chip:hover:not(:disabled){
+  background:linear-gradient(135deg,#e4f5df 0%,#d7f1ec 100%);
+  border-color:#98c9b5;
+  transform:translateY(-1px);
+  box-shadow:0 3px 10px rgba(14,107,95,.1);
+}
+.ai-composer{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:13px 18px 15px;
+  background:#fff;
+  border-top:1px solid #e3ede6;
+}
+.ai-composer input{
+  flex:1;
+  border-radius:999px;
+  padding:11px 16px;
+}
+.ai-composer button{border-radius:999px;padding:10px 16px;white-space:nowrap}
+.ai-composer .ai-mic{width:42px;height:42px;padding:0;display:grid;place-items:center;flex:none}
+.ai-composer .ai-mic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+@keyframes typingDot{
+  0%,80%,100%{transform:translateY(0);opacity:.35}
+  40%{transform:translateY(-4px);opacity:1}
+}
+@keyframes langSwap{
+  0%{opacity:.55;transform:translateY(3px)}
+  100%{opacity:1;transform:translateY(0)}
+}
+@keyframes rowHighlight{
+  0%{background:#dcf1d0}
+  100%{background:transparent}
+}
+
+@media(max-width:1100px){
+  .shell{--side-w:202px}
+  .shell.collapsed{--side-w:72px}
+  .main{padding:0 20px 24px}
+  .metrics{grid-template-columns:repeat(2,1fr)}
+  .metric .value{font-size:25px}
+}
+@media(max-width:760px){
+  .shell,.shell.collapsed{display:block}
+  .side-toggle{display:none}
+  .side,.shell.collapsed .side{position:static;height:auto;padding:12px 14px;box-shadow:0 4px 16px rgba(15,43,33,.12)}
+  .logo,.shell.collapsed .logo{justify-content:flex-start;padding:0 0 10px;font-size:19px}
+  .shell.collapsed .logo-text,.shell.collapsed .nav-text{display:block}
+  .shell.collapsed .nav::after{display:none}
+  .logo small,.shop,.sidefoot,.navlabel{display:none}
+  .navgroup{
+    display:flex;
+    overflow:auto;
+    gap:6px;
+    padding-bottom:2px;
+    mask-image:linear-gradient(90deg,#000 88%,transparent 100%);
+    -webkit-mask-image:linear-gradient(90deg,#000 88%,transparent 100%);
+  }
+  .nav,.shell.collapsed .nav{width:auto;justify-content:flex-start;white-space:nowrap;padding:8px 11px;font-size:12px}
+  .nav.active::before{display:none}
+  .nav svg{width:15px;height:15px}
+  .main{padding:0 13px 24px}
+  .top{height:auto;min-height:0;padding:12px 0;flex-direction:column;align-items:stretch;gap:9px}
+  .top .eyebrow{font-size:10.5px;letter-spacing:.8px}
+  .topactions{width:100%;justify-content:flex-start;flex-wrap:wrap;gap:6px}
+  .topactions .badge{display:none}
+  .topactions button:not(.lang-btn){font-size:11.5px;padding:6px 10px;white-space:nowrap}
+  .lang-btn{padding:4px 8px;font-size:11px;min-width:38px}
+  .heading{margin:16px 0;flex-direction:column;align-items:flex-start;gap:10px}
+  h1{font-size:24px}
+  .hero{align-items:start;flex-direction:column;padding:17px}
+  .hero h2{font-size:19px}
+  .metrics{gap:9px}
+  .metric,.panel{padding:13px}
+  .ai-chat-panel{padding:0;min-height:0}
+  #assistant:not([hidden]){min-height:0}
+  .ai-chat-head{padding:12px 14px;flex-wrap:wrap;gap:8px}
+  .ai-chips{padding:10px 12px}
+  .metric .value{font-size:22px}
+  .split{grid-template-columns:1fr;gap:12px}
+  .steps{grid-template-columns:1fr}
+  .formgrid{gap:9px}
+  .heading button{font-size:11.5px;padding:8px 12px;white-space:nowrap}
+  .chart{min-height:165px}
+  .flowbar{display:none}
+  .ai-fab-wrap{bottom:18px;right:16px}
+  .ai-fab-label{display:none}
+  .ai-fab-btn-shell,.ai-fab{width:52px;height:52px}
+  .ai-msg{max-width:94%}
+  .ai-messages{min-height:240px;max-height:55vh;padding:14px}
+  .ai-composer{padding:10px 12px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+</style>
+</head>
+<body>
+<div class="shell" id="shell">
+  <aside class="side">
+    <button type="button" class="side-toggle" id="sideToggle" onclick="toggleSidebar()" aria-expanded="true" aria-label="Collapse sidebar" title="Collapse sidebar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="logo">
+      <div class="mark-wrap"><div class="mark">↗</div></div>
+      <div class="logo-text">DokanMind<span style="color:#c5edaa"> AI</span><small data-i18n="brandSub">Retail intelligence</small></div>
+    </div>
+    <div class="shop"><b data-i18n="shopName">Rahman General Store</b><span data-i18n="shopLoc">Mirpur, Dhaka · Demo shop</span></div>
+    <div class="navlabel" data-i18n="navLabel">Workspace</div>
+    <nav class="navgroup" aria-label="Main navigation" id="nav"></nav>
+    <div class="sidefoot" data-i18n-html="sideFoot">Built for Bangladesh's neighborhood shops.<br><br>Competition prototype · Sample data<br>Decision support, not financial advice.</div>
+  </aside>
+
+  <main class="main">
+    <header class="top">
+      <div>
+        <div class="eyebrow"><span data-i18n="wsPrefix">Merchant workspace</span> / <span id="crumb">Overview</span></div>
+        <span class="subtle" data-i18n="topSub">রহমান জেনারেল স্টোর · BDT</span>
+      </div>
+      <div class="topactions">
+        <div class="lang-switch" id="langToggle" data-lang="en" role="group" aria-label="Language switch">
+          <span class="lang-thumb" aria-hidden="true"></span>
+          <button type="button" class="lang-btn active" data-lang-btn="en" aria-pressed="true" onclick="setLang('en')">EN</button>
+          <button type="button" class="lang-btn" data-lang-btn="bn" aria-pressed="false" onclick="setLang('bn')">বাংলা</button>
+        </div>
+        <span class="badge demo-pill"><i class="demo-dot" aria-hidden="true"></i> <span data-i18n="demoMode">Demo mode</span></span>
+        <button class="secondary small" onclick="downloadData()" data-i18n="exportData">Export data</button>
+        <button class="secondary small" onclick="resetDemo()" data-i18n="resetDemo">Reset demo</button>
+      </div>
+    </header>
+
+    <section id="overview" class="view">
+      <div class="heading">
+        <div>
+          <div class="eyebrow" data-i18n="ovEyebrow">Your shop, one clear picture</div>
+          <h1 data-i18n="ovTitle">Good morning, Rahman.</h1>
+          <p class="muted" data-i18n="ovSub">Know what to buy, what you're owed, and what cash you can safely spend.</p>
+        </div>
+        <button onclick="go('ledger');document.getElementById('voiceInput').focus()" data-i18n="recordTx">+ Record transaction</button>
+      </div>
+      <div id="dash"></div>
+    </section>
+
+    <section id="inventory" class="view" hidden>
+      <div class="heading">
+        <div>
+          <div class="eyebrow" data-i18n="invEyebrow">DokanMind · Inventory</div>
+          <h1 data-i18n="invTitle">Smart restocking</h1>
+          <p class="muted" data-i18n="invSub">A purchase plan that protects your cash buffer, not just your shelves.</p>
+        </div>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <h2 data-i18n="setConstraints">Set your purchase constraints</h2>
+          <p class="subtle" data-i18n="setConstraintsSub">The engine uses recent unit demand, current stock, costs and cash-flow risk.</p>
+          <div class="formgrid">
+            <div><label for="budget" data-i18n="lblBudget">Maximum purchase budget (৳)</label><input id="budget" type="number" min="0" step="100" oninput="changeSetting('budget',this.value)"></div>
+            <div><label for="reserve" data-i18n="lblReserve">Minimum cash reserve (৳)</label><input id="reserve" type="number" min="0" step="100" oninput="changeSetting('reserve',this.value)"></div>
+            <div><label for="horizon" data-i18n="lblHorizon">Stock coverage</label><select id="horizon" onchange="changeSetting('horizon',this.value)"><option value="3" data-i18n="opt3d">3 days</option><option value="5" data-i18n="opt5d">5 days</option><option value="7" data-i18n="opt7d">7 days</option></select></div>
+            <div><label for="collection" data-i18n="lblCollection">Expected credit collection</label><select id="collection" onchange="changeSetting('collection',this.value)"><option value="0.6" data-i18n="optCol60">Normal (60%)</option><option value="0.2" data-i18n="optCol20">Delayed (20%)</option><option value="0" data-i18n="optCol0">None (0%)</option></select></div>
+          </div>
+          <div class="actions">
+            <button onclick="renderAll();toast(t('toastPlanUpdated'))" data-i18n="btnRecalc">Recalculate plan</button>
+            <button class="secondary" onclick="go('forecast')" data-i18n="btnViewForecast">View cash forecast</button>
+          </div>
+        </div>
+        <div class="panel" id="budgetSummary"></div>
+      </div>
+      <div class="panel" id="planPanel"></div>
+      <div class="panel">
+        <div class="panelhead"><div><h2 data-i18n="invSnapTitle">Inventory snapshot</h2><p class="subtle" data-i18n="invSnapSub">Edit stock and recent daily demand estimates to test your shop scenario.</p></div></div>
+        <div id="stockTable" class="tablewrap"></div>
+      </div>
+    </section>
+
+    <section id="ledger" class="view" hidden>
+      <div class="heading">
+        <div>
+          <div class="eyebrow" data-i18n="lgEyebrow">BakiSense · Credit ledger</div>
+          <h1 data-i18n="lgTitle">Know who owes you.</h1>
+          <p class="muted" data-i18n="lgSub">Record dues and repayments in Bangla or English, then see your actual spendable cash.</p>
+        </div>
+      </div>
+      <div id="ledgerMetrics" class="metrics"></div>
+      <div class="split">
+        <div class="panel">
+          <h2 data-i18n="quickEntryTitle">Bangla quick entry</h2>
+          <p class="subtle" data-i18n="quickEntrySub">Type a transaction, or use your microphone if supported by your browser. Review before saving.</p>
+          <div class="formgrid">
+            <div class="full"><label for="voiceInput" data-i18n="lblSentence">Transaction sentence</label><input id="voiceInput" placeholder="রহিম ৬৮০ টাকা বাকি" autocomplete="off"></div>
+          </div>
+          <div class="actions">
+            <button onclick="parseEntry()" data-i18n="btnExtract">Extract details</button>
+            <button id="voiceBtn" class="secondary" onclick="voice()" data-i18n="btnSpeak">🎙 Speak Bangla</button>
+            <button class="textlink" onclick="document.getElementById('voiceInput').value='রহিম ৬৮০ টাকা বাকি';parseEntry()" data-i18n="btnExample">Use example</button>
+          </div>
+          <div class="divider"></div>
+          <h3 data-i18n="reviewTx">Review transaction</h3>
+          <form id="entryForm" onsubmit="saveEntry(event)">
+            <div class="formgrid">
+              <div><label for="customer" data-i18n="lblCustomer">Customer name</label><input id="customer" required maxlength="60" placeholder="Rahim / রহিম"></div>
+              <div><label for="kind" data-i18n="lblKind">Transaction type</label><select id="kind" onchange="entryKind()"><option value="credit" data-i18n="optCredit">Credit sale (বাকি)</option><option value="payment" data-i18n="optPayment">Repayment (জমা)</option></select></div>
+              <div><label for="amount" data-i18n="lblAmount">Amount (৳)</label><input id="amount" type="number" min="1" max="1000000" step="1" required></div>
+              <div id="dueWrap"><label for="due" data-i18n="lblDue">Expected repayment in</label><select id="due"><option value="3" data-i18n="opt3d">3 days</option><option value="7" selected data-i18n="opt7d">7 days</option><option value="14" data-i18n="opt14d">14 days</option></select></div>
+            </div>
+            <button type="submit" data-i18n="btnSave">Confirm & save</button>
+            <span id="entryStatus" class="subtle" role="status" style="margin-left:8px"></span>
+          </form>
+          <p class="note" data-i18n="entryNote">Quick entry records financial dues only. Adjust physical stock separately. Rule-based Bangla extraction supports a limited set of phrases, not arbitrary conversation.</p>
+        </div>
+        <div class="panel">
+          <h2 data-i18n="custBalTitle">Customer balances</h2>
+          <p class="subtle" data-i18n="custBalSub">Outstanding amounts are not spendable cash.</p>
+          <div id="customers"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panelhead"><div><h2 data-i18n="txHistTitle">Transaction history</h2><p class="subtle" data-i18n="txHistSub">Recorded on this device only.</p></div></div>
+        <div id="history" class="tablewrap"></div>
+      </div>
+    </section>
+
+    <section id="forecast" class="view" hidden>
+      <div class="heading">
+        <div>
+          <div class="eyebrow" data-i18n="fcEyebrow">Cash intelligence</div>
+          <h1 data-i18n="fcTitle">Cash-flow outlook</h1>
+          <p class="muted" data-i18n="fcSub">See how delayed repayments affect your ability to restock.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panelhead"><div><h2 data-i18n="fc7Title">7-day cash forecast</h2><p class="subtle" data-i18n="fc7Sub">Change collection assumptions to stress-test your purchasing decision.</p></div></div>
+        <div class="pillrow" id="scenarios"></div>
+        <div class="formgrid">
+          <div><label for="sales" data-i18n="lblSales">Expected daily cash sales (৳)</label><input id="sales" type="number" min="0" step="100" oninput="changeSetting('sales',this.value)"></div>
+          <div><label for="expenses" data-i18n="lblExpenses">Expected daily operating outflow (৳)</label><input id="expenses" type="number" min="0" step="100" oninput="changeSetting('expenses',this.value)"></div>
+        </div>
+        <div id="forecastContent"></div>
+      </div>
+      <div class="panel">
+        <h2 data-i18n="obTitle">Upcoming obligations</h2>
+        <p class="subtle" data-i18n="obSub">Illustrative supplier and rent payments; included in the forecast.</p>
+        <div id="obligations" class="tablewrap"></div>
+      </div>
+      <div class="panel">
+        <h2 data-i18n="fcLogicTitle">Forecast logic</h2>
+        <p data-i18n="fcLogicP1">Opening cash + projected cash sales + scenario-weighted receivable collections − daily operating outflows − scheduled obligations − proposed purchase (if shown). Credit sales do not increase cash. The planner never spends more than cash on hand minus the reserve, even if future collections are expected.</p>
+        <p class="subtle" data-i18n="fcLogicP2">The forecast is a deterministic scenario model, not a trained predictive model. Actual receipts and sales may differ.</p>
+      </div>
+    </section>
+
+    <section id="pitch" class="view pitch" hidden>
+      <div class="heading">
+        <div>
+          <div class="eyebrow" data-i18n="ptEyebrow">Competition submission</div>
+          <h1 data-i18n="ptTitle">From khata to cash intelligence.</h1>
+          <p class="muted" data-i18n="ptSub">One decision engine connecting informal credit, inventory and working capital.</p>
+        </div>
+      </div>
+      <div class="hero">
+        <div>
+          <div class="eyebrow" data-i18n="ptOppEye">The opportunity</div>
+          <h2 data-i18n="ptOppTitle">1.3 million+ micro-merchants</h2>
+          <p data-i18n="ptOppSub">2018 UNCDF estimate for Bangladesh; not a current count of paying customers.</p>
+        </div>
+        <a href="https://www.uncdf.org/article/6395/policy-note-on-improving-the-micro-merchant-segment-in-bangladeshs-dynamic-industry" target="_blank" rel="noopener" data-i18n="ptSource">Source ↗</a>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <h2 data-i18n="ptProbTitle">30% · Problem & solution fit</h2>
+          <p data-i18n="ptProbP">Informal credit ties up cash while retailers must pay suppliers and replenish essential goods. Separate ledgers and intuitive procurement make it difficult to connect receivables to a safe purchase budget.</p>
+          <div class="steps">
+            <div data-i18n-html="ptStep1"><strong>01 · Record</strong>Bangla-friendly credit and payment entry</div>
+            <div data-i18n-html="ptStep2"><strong>02 · Forecast</strong>Stress-test collection and obligations</div>
+            <div data-i18n-html="ptStep3"><strong>03 · Decide</strong>Budget-constrained stock plan</div>
+          </div>
+          <p class="note" data-i18n="ptProbNote">Specific pain points and their frequency are hypotheses requiring retailer interviews.</p>
+        </div>
+        <div class="panel">
+          <h2 data-i18n="ptMktTitle">25% · Market & alternatives</h2>
+          <p data-i18n="ptMktP">Initial segment: owner-operated grocery shops in Mirpur, Dhaka, selling FMCG on informal credit.</p>
+          <div class="listrow"><b><a href="https://www.tallykhata.com/en/home-eng/" target="_blank" rel="noopener">TallyKhata</a></b><small data-i18n="ptAlt1">Ledger, wallet, credit</small></div>
+          <div class="listrow"><b><a href="https://www.shopup.org/" target="_blank" rel="noopener">ShopUp / Mokam</a></b><small data-i18n="ptAlt2">Wholesale sourcing</small></div>
+          <div class="listrow"><b><a href="https://priyoshop.com/" target="_blank" rel="noopener">PriyoShop</a></b><small data-i18n="ptAlt3">B2B sourcing and delivery</small></div>
+          <p class="note" data-i18n="ptMktNote">Differentiation hypothesis: supplier-neutral cash-aware restocking. No claim competitors lack similar features.</p>
+        </div>
+      </div>
+      <div class="split">
+        <div class="panel">
+          <h2 data-i18n="ptBizTitle">20% · Business & unit economics</h2>
+          <p data-i18n="ptBizP">Freemium ledger; proposed ৳299/month Pro plan for forecasting and purchasing recommendations. Distributor licensing after merchant validation.</p>
+          <div class="formgrid">
+            <div><label for="paid" data-i18n="lblPaid">Paying merchants</label><input id="paid" type="number" value="1000" min="0" oninput="economics()"></div>
+            <div><label for="price" data-i18n="lblPrice">Monthly price (৳)</label><input id="price" type="number" value="299" min="0" oninput="economics()"></div>
+            <div><label for="cost" data-i18n="lblCost">Variable cost / merchant (৳)</label><input id="cost" type="number" value="70" min="0" oninput="economics()"></div>
+            <div><label for="fixed" data-i18n="lblFixed">Fixed monthly cost (৳)</label><input id="fixed" type="number" value="50000" min="0" oninput="economics()"></div>
+          </div>
+          <div id="economics"></div>
+          <p class="note" data-i18n="ptBizNote">Illustrative assumptions only; excludes tax and unbudgeted acquisition expenses.</p>
+        </div>
+        <div class="panel">
+          <h2 data-i18n="ptSdgTitle">10% · SDG impact</h2>
+          <div class="badge" data-i18n="ptSdg8">SDG 8 · Target 8.3</div>
+          <p data-i18n="ptSdg8P">Support microenterprise productivity and growth through better records and capital allocation.</p>
+          <div class="badge" data-i18n="ptSdg12">SDG 12 · Target 12.3</div>
+          <p data-i18n="ptSdg12P">Secondary contribution hypothesis: reduce food waste through demand-aware purchases.</p>
+          <h3 data-i18n="ptPilotH">Pilot measurements</h3>
+          <p data-i18n="ptPilotP">Stockout days per SKU · cash-shortage days · overdue receivable value · discarded food kg · recordkeeping time.</p>
+          <a href="https://sdgs.un.org/goals/goal8" target="_blank" rel="noopener" data-i18n="ptUn8">UN Goal 8</a> · <a href="https://sdgs.un.org/goals/goal12" target="_blank" rel="noopener" data-i18n="ptUn12">UN Goal 12</a>
+          <p class="note" data-i18n="ptSdgNote">Project metrics are not official UN indicators. Impact is not yet measured.</p>
+        </div>
+      </div>
+      <div class="panel">
+        <h2 data-i18n="ptTechTitle">15% · Technical feasibility</h2>
+        <p data-i18n="ptTechP1">Working static prototype: local browser storage, interpretable demand estimates, constrained allocation, scenario cash forecast and limited Bangla text parsing. Optional browser speech recognition may require internet. No backend, API keys or real bank integration.</p>
+        <p data-i18n="ptTechP2">Production plan: merchant-approved ledger → authenticated API/database → model service (validated demand forecasting and optimization) → Bangla-first web app. Encrypt data, restrict access and obtain informed consent.</p>
+        <h3 data-i18n="ptValH">Validation before pitch</h3>
+        <p data-i18n="ptValP">Interview 10–20 shops; ask for anonymized 14–30 day transaction/stock records; test willingness to pay; compare current purchasing and cash outcomes against the prototype in a pilot.</p>
+      </div>
+    </section>
+
+    <section id="assistant" class="view" hidden>
+      <div class="heading">
+        <div>
+          <div class="eyebrow" data-i18n="aiEyebrow">DokanMind · AI Assistant</div>
+          <h1 data-i18n="aiTitle">Ask DokanMind AI</h1>
+          <p class="muted" data-i18n="aiSub">Chat in English or Bangla about your cash, baki dues, stock, and safe restocking.</p>
+        </div>
+        <div class="actions">
+          <button type="button" class="secondary small" onclick="go(prevTab||'overview')" data-i18n="aiBack">← Back</button>
+          <button type="button" class="secondary small" onclick="clearChat()" data-i18n="aiClear">Clear chat</button>
+        </div>
+      </div>
+      <div id="aiContext" class="ai-context"></div>
+      <div class="panel ai-chat-panel">
+        <div class="ai-chat-head">
+          <div class="ai-chat-id">
+            <div class="ai-avatar" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none"><polyline points="18,26 25,13.5 39,13.5 46,26" stroke="currentColor" stroke-width="2.6" stroke-linejoin="miter"/><polyline points="22.6,26 27.6,17.2 36.4,17.2 41.4,26" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter"/><rect x="10.5" y="25" width="43" height="7" rx="1" fill="currentColor"/><path d="M15.5 31.5 L20.5 48 Q21.5 51 24.8 51 H39.2 Q42.5 51 43.5 48 L48.5 31.5" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><circle cx="26.2" cy="40.4" r="3.1" fill="currentColor"/><circle cx="25.1" cy="39.3" r="1.05" fill="#d4f1e8"/><circle cx="37.8" cy="40.4" r="3.1" fill="currentColor"/><circle cx="36.7" cy="39.3" r="1.05" fill="#d4f1e8"/><path d="M28.6 44.5 Q32 47.8 35.4 44.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
+            </div>
+            <div>
+              <b data-i18n="aiBotName">DokanMind Assistant</b>
+              <div class="subtle" data-i18n="aiBotStatus">Connected to live shop snapshot · EN & বাংলা</div>
+            </div>
+          </div>
+          <span class="badge"><i class="demo-dot" aria-hidden="true"></i> <span data-i18n="aiLive">Live data</span></span>
+        </div>
+        <div id="aiMessages" class="ai-messages" role="log" aria-live="polite"></div>
+        <div id="aiChips" class="ai-chips"></div>
+        <form id="aiForm" class="ai-composer" onsubmit="sendAiMessage(event)">
+          <input id="aiInput" autocomplete="off" placeholder="Ask about restocking, baki dues, cash reserve, or bills…" aria-label="Message DokanMind AI">
+          <button type="button" id="aiMicBtn" class="secondary ai-mic" onclick="aiVoice()" title="Speak Bangla" aria-label="Speak Bangla"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg></button>
+          <button type="submit" data-i18n="aiSend">Send →</button>
+        </form>
+      </div>
+      <p class="note" data-i18n="aiNote">Local shop-aware assistant powered by your live workspace data. No external API keys or customer data leave this device.</p>
+    </section>
+  </main>
+</div>
+<div class="ai-fab-wrap" id="aiFabWrap">
+  <span class="ai-fab-label" id="aiFabLabel" data-i18n="aiFabTip">Ask DokanMind AI</span>
+  <div class="ai-fab-btn-shell">
+    <span class="ai-fab-dot" aria-hidden="true"></span>
+    <button type="button" class="ai-fab" id="aiFab" onclick="openAssistant()" aria-label="Ask DokanMind AI" title="Ask DokanMind AI">
+      <svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><polyline points="18,26 25,13.5 39,13.5 46,26" stroke="currentColor" stroke-width="2.6" stroke-linejoin="miter"/><polyline points="22.6,26 27.6,17.2 36.4,17.2 41.4,26" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter"/><rect x="10.5" y="25" width="43" height="7" rx="1" fill="currentColor"/><path d="M15.5 31.5 L20.5 48 Q21.5 51 24.8 51 H39.2 Q42.5 51 43.5 48 L48.5 31.5" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><circle cx="26.2" cy="40.4" r="3.1" fill="currentColor"/><circle cx="25.1" cy="39.3" r="1.05" fill="#d4f1e8"/><circle cx="37.8" cy="40.4" r="3.1" fill="currentColor"/><circle cx="36.7" cy="39.3" r="1.05" fill="#d4f1e8"/><path d="M28.6 44.5 Q32 47.8 35.4 44.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</div>
+<div id="toast" class="toast" hidden role="status"></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const bnDigits='০১২৩৪৫৬৭৮৯';
+const toBnNum=s=>String(s).replace(/\d/g,d=>bnDigits[d]);
+const bn=s=>String(s).replace(/[০-৯]/g,c=>bnDigits.indexOf(c));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cap=s=>Math.max(0,Math.min(10000000,Number(s)||0));
+const reduceMotion=()=>window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+let lang='en';
+try{const saved=localStorage.getItem('dokanmind-lang');if(saved==='bn'||saved==='en')lang=saved}catch{}
+
+const nfmt=v=>lang==='bn'?toBnNum(v):String(v);
+const fmt=n=>'৳'+nfmt(Math.round(n).toLocaleString('en-US'));
+
+const I18N={
+  en:{
+    brandSub:'Retail intelligence',
+    shopName:'Rahman General Store',
+    shopLoc:'Mirpur, Dhaka · Demo shop',
+    navLabel:'Workspace',
+    sideFoot:"Built for Bangladesh's neighborhood shops.<br><br>Competition prototype · Sample data<br>Decision support, not financial advice.",
+    wsPrefix:'Merchant workspace',
+    topSub:'রহমান জেনারেল স্টোর · BDT',
+    demoMode:'Demo mode',
+    exportData:'Export data',
+    resetDemo:'Reset demo',
+    nav:{overview:'Overview',inventory:'Smart restocking',ledger:'Baki ledger',forecast:'Cash forecast',assistant:'AI Assistant',pitch:'Competition brief'},
+    ovEyebrow:'Your shop, one clear picture',
+    ovTitle:'Good morning, Rahman.',
+    ovSub:"Know what to buy, what you're owed, and what cash you can safely spend.",
+    recordTx:'+ Record transaction',
+    invEyebrow:'DokanMind · Inventory',
+    invTitle:'Smart restocking',
+    invSub:'A purchase plan that protects your cash buffer, not just your shelves.',
+    setConstraints:'Set your purchase constraints',
+    setConstraintsSub:'The engine uses recent unit demand, current stock, costs and cash-flow risk.',
+    lblBudget:'Maximum purchase budget (৳)',
+    lblReserve:'Minimum cash reserve (৳)',
+    lblHorizon:'Stock coverage',
+    lblCollection:'Expected credit collection',
+    opt3d:'3 days',opt5d:'5 days',opt7d:'7 days',opt14d:'14 days',
+    optCol60:'Normal (60%)',optCol20:'Delayed (20%)',optCol0:'None (0%)',
+    btnRecalc:'Recalculate plan',
+    btnViewForecast:'View cash forecast',
+    invSnapTitle:'Inventory snapshot',
+    invSnapSub:'Edit stock and recent daily demand estimates to test your shop scenario.',
+    lgEyebrow:'BakiSense · Credit ledger',
+    lgTitle:'Know who owes you.',
+    lgSub:'Record dues and repayments in Bangla or English, then see your actual spendable cash.',
+    quickEntryTitle:'Bangla quick entry',
+    quickEntrySub:'Type a transaction, or use your microphone if supported by your browser. Review before saving.',
+    lblSentence:'Transaction sentence',
+    btnExtract:'Extract details',
+    btnSpeak:'🎙 Speak Bangla',
+    btnExample:'Use example',
+    reviewTx:'Review transaction',
+    lblCustomer:'Customer name',
+    lblKind:'Transaction type',
+    optCredit:'Credit sale (বাকি)',
+    optPayment:'Repayment (জমা)',
+    lblAmount:'Amount (৳)',
+    lblDue:'Expected repayment in',
+    btnSave:'Confirm & save',
+    entryNote:'Quick entry records financial dues only. Adjust physical stock separately. Rule-based Bangla extraction supports a limited set of phrases, not arbitrary conversation.',
+    custBalTitle:'Customer balances',
+    custBalSub:'Outstanding amounts are not spendable cash.',
+    txHistTitle:'Transaction history',
+    txHistSub:'Recorded on this device only.',
+    fcEyebrow:'Cash intelligence',
+    fcTitle:'Cash-flow outlook',
+    fcSub:'See how delayed repayments affect your ability to restock.',
+    fc7Title:'7-day cash forecast',
+    fc7Sub:'Change collection assumptions to stress-test your purchasing decision.',
+    lblSales:'Expected daily cash sales (৳)',
+    lblExpenses:'Expected daily operating outflow (৳)',
+    obTitle:'Upcoming obligations',
+    obSub:'Illustrative supplier and rent payments; included in the forecast.',
+    fcLogicTitle:'Forecast logic',
+    fcLogicP1:'Opening cash + projected cash sales + scenario-weighted receivable collections − daily operating outflows − scheduled obligations − proposed purchase (if shown). Credit sales do not increase cash. The planner never spends more than cash on hand minus the reserve, even if future collections are expected.',
+    fcLogicP2:'The forecast is a deterministic scenario model, not a trained predictive model. Actual receipts and sales may differ.',
+    ptEyebrow:'Competition submission',
+    ptTitle:'From khata to cash intelligence.',
+    ptSub:'One decision engine connecting informal credit, inventory and working capital.',
+    ptOppEye:'The opportunity',
+    ptOppTitle:'1.3 million+ micro-merchants',
+    ptOppSub:'2018 UNCDF estimate for Bangladesh; not a current count of paying customers.',
+    ptSource:'Source ↗',
+    ptProbTitle:'30% · Problem & solution fit',
+    ptProbP:'Informal credit ties up cash while retailers must pay suppliers and replenish essential goods. Separate ledgers and intuitive procurement make it difficult to connect receivables to a safe purchase budget.',
+    ptStep1:'<strong>01 · Record</strong>Bangla-friendly credit and payment entry',
+    ptStep2:'<strong>02 · Forecast</strong>Stress-test collection and obligations',
+    ptStep3:'<strong>03 · Decide</strong>Budget-constrained stock plan',
+    ptProbNote:'Specific pain points and their frequency are hypotheses requiring retailer interviews.',
+    ptMktTitle:'25% · Market & alternatives',
+    ptMktP:'Initial segment: owner-operated grocery shops in Mirpur, Dhaka, selling FMCG on informal credit.',
+    ptAlt1:'Ledger, wallet, credit',
+    ptAlt2:'Wholesale sourcing',
+    ptAlt3:'B2B sourcing and delivery',
+    ptMktNote:'Differentiation hypothesis: supplier-neutral cash-aware restocking. No claim competitors lack similar features.',
+    ptBizTitle:'20% · Business & unit economics',
+    ptBizP:'Freemium ledger; proposed ৳299/month Pro plan for forecasting and purchasing recommendations. Distributor licensing after merchant validation.',
+    lblPaid:'Paying merchants',
+    lblPrice:'Monthly price (৳)',
+    lblCost:'Variable cost / merchant (৳)',
+    lblFixed:'Fixed monthly cost (৳)',
+    ptBizNote:'Illustrative assumptions only; excludes tax and unbudgeted acquisition expenses.',
+    ptSdgTitle:'10% · SDG impact',
+    ptSdg8:'SDG 8 · Target 8.3',
+    ptSdg8P:'Support microenterprise productivity and growth through better records and capital allocation.',
+    ptSdg12:'SDG 12 · Target 12.3',
+    ptSdg12P:'Secondary contribution hypothesis: reduce food waste through demand-aware purchases.',
+    ptPilotH:'Pilot measurements',
+    ptPilotP:'Stockout days per SKU · cash-shortage days · overdue receivable value · discarded food kg · recordkeeping time.',
+    ptUn8:'UN Goal 8',ptUn12:'UN Goal 12',
+    ptSdgNote:'Project metrics are not official UN indicators. Impact is not yet measured.',
+    ptTechTitle:'15% · Technical feasibility',
+    ptTechP1:'Working static prototype: local browser storage, interpretable demand estimates, constrained allocation, scenario cash forecast and limited Bangla text parsing. Optional browser speech recognition may require internet. No backend, API keys or real bank integration.',
+    ptTechP2:'Production plan: merchant-approved ledger → authenticated API/database → model service (validated demand forecasting and optimization) → Bangla-first web app. Encrypt data, restrict access and obtain informed consent.',
+    ptValH:'Validation before pitch',
+    ptValP:'Interview 10–20 shops; ask for anonymized 14–30 day transaction/stock records; test willingness to pay; compare current purchasing and cash outcomes against the prototype in a pilot.',
+    // Dynamic copy
+    todayDecision:"✦ Today's decision",
+    heroBuy:v=>`Restock ${v} without using your cash buffer.`,
+    heroHold:'Hold off on new purchases for now.',
+    heroReqPartial:v=>`Full stock request: ${v}. Your safe plan prioritizes near-stockout essentials.`,
+    heroReqOk:'Your requested stock coverage is within the current plan.',
+    heroLowCeiling:(lim,minCost)=>`Your ${lim} ceiling is below the cheapest needed item (${minCost}).`,
+    heroDuesTail:v=>`${v} is owed to you, but isn't cash yet.`,
+    reviewPlan:'Review purchase plan →',
+    mCash:'Cash on hand',mCashHint:'Available now',
+    mDues:'Customer dues',mDuesHint:n=>`${n} active customer balances`,
+    mLimit:'Safe restock ceiling',mLimitHint:'After cash reserve and bills',
+    mLow:'Low-stock products',mLowHint:'Less than 2 days of stock',
+    cashOutlook:'Cash outlook',
+    scenarioSub:p=>`7-day scenario · ${p}% collection assumption`,
+    explore:'Explore',
+    lowestAfter:(l,r)=>`Lowest projected cash after plan: <b>${l}</b> · Reserve ${r}`,
+    priorityStock:'Priority stock',
+    rankedDays:'Ranked by days remaining',
+    leftDays:(q,u,d)=>`${q} ${u} left · ${d} days`,
+    buyQty:q=>`Buy ${q}`,
+    hold:'Hold',
+    seeAllInv:'See all inventory',
+    collectTitle:'Collect, then reinvest',
+    collectSub:'Record actual repayment to update both cash and your purchasing plan.',
+    openLedger:'Open ledger',
+    expectedIn:d=>`Expected in ${d} days`,
+    noDues:'No outstanding dues.',
+    cashProtection:'Cash protection',
+    maxRecToday:'Maximum recommended purchase today',
+    segRes:'Reserve',segPlan:'Plan',segBuf:'Buffer',
+    curCash:'Current cash',cashRes:'Cash reserve',lowBefore:'Lowest cash before purchase',fullReq:'Full stock requirement',
+    resRiskWarn:'Cash reserve is already at risk before buying. Collect dues or reduce outflows.',
+    resConstrained:'Budget is constrained by cash on hand and the lowest forecast balance.',
+    recOrder:'Recommended purchase order',
+    recOrderSub:'Greedy allocation: prioritize the fewest days of stock; use margin as a tie-break. Not a globally optimal solver.',
+    dayTarget:h=>`${h}-day target`,
+    thProduct:'Product',thNeed:'Need',thBuy:'Buy',thUnitCost:'Unit cost',thAmount:'Amount',thDecision:'Decision',
+    decCovered:'Covered',decFull:'Fully covered',decPartial:'Partial',decDeferred:'Deferred',
+    purchTotal:'Purchase total',cashAfter:'Cash after purchase',
+    btnConfirmBuy:'Confirm purchase & update stock',btnCsv:'Download purchase CSV',
+    confirmNote:'Confirmation simulates an actual cash purchase: inventory increases and cash decreases. It does not place a real supplier order.',
+    thStock:'Stock',thDaily:'Daily demand',thCov:'Coverage',
+    daysUnit:d=>`${d} days`,noDemand:'No demand',
+    mOutBaki:'Outstanding baki',mOutBakiHint:'Not included in cash',
+    mCashRepayHint:'Repayments add cash',
+    mDue7:'Due in next 7 days',mDue7Hint:'Before scenario discount',
+    mRepaid:'Recorded repayments',mRepaidHint:'Since demo opening',
+    outBal:'Outstanding balance',recPayment:'Record payment',noOutBal:'No outstanding customer balances.',
+    thRecorded:'Recorded',thCustomer:'Customer',thType:'Type',thCashEff:'Cash effect',
+    typeCredit:'Credit sale',typePayment:'Repayment',noChange:'No change',demoOpening:'Demo opening',
+    scenNormal:'Normal · 60%',scenDelayed:'Delayed · 20%',scenNone:'No collections',
+    fcCallout:(s,l,risk)=>`After the proposed ${s} purchase, lowest projected cash is <b>${l}</b>. ${risk?'Reserve breach projected.':'Reserve protected in this scenario.'}`,
+    thDay:'Day',thInflow:'Cash inflow',thCollect:'Of which collections',thOutflow:'Outflow',thBefore:'Before purchase',thAfter:'After purchase',
+    today:'Today',dayN:d=>`Day ${d}`,dayShort:d=>`D${d}`,
+    thExpense:'Expense',thDue:'Due',
+    legAfter:'After purchase',legBefore:'Before purchase',legNoCol:'No collections, no purchase',legReserve:'Cash reserve',
+    tipSafe:'Safe',tipBelow:'Below reserve',tipNoCol:'No collections',tipIn:'In',tipOut:'Out',
+    econRev:'Monthly revenue',econSur:'Monthly operating surplus',econBe:'Break-even customers',econNo:'Not achievable',
+    econVar:'Variable',econFix:'Fixed',econSurLbl:'Surplus',econDefLbl:'Deficit',
+    // Status & toasts
+    toastPlanUpdated:'Purchase recommendation updated.',
+    toastInvUpdated:'Inventory updated.',
+    confirmBuy:v=>`Simulate purchase of ${v}? This will deduct cash and add stock.`,
+    toastBuyDone:'Purchase recorded. Stock and cash updated.',
+    errNum:'Use a number followed by টাকা or taka.',
+    errName:'Add customer name first.',
+    okExtract:'Review the extracted fields before saving.',
+    toastNoSpeech:'Speech recognition unavailable. Type Bangla instead.',
+    toastMicErr:'Microphone or speech service unavailable. Type instead.',
+    toastListening:'Listening… say customer, amount, and baki or payment.',
+    toastSpeechErr:'Speech unavailable. Type instead.',
+    errValid:'Enter a valid name and whole-taka amount.',
+    errOverpay:'Payment exceeds outstanding balance or customer not found.',
+    okSaved:'Saved successfully.',
+    toastPaySaved:'Repayment saved. Cash and purchase plan updated.',
+    toastCreditSaved:'Credit sale saved. Cash unchanged.',
+    confirmReset:'Reset all local demo changes?',
+    toastReset:'Demo reset.',
+    toastLang:'Switched to English.',
+    sideCollapse:'Collapse sidebar',
+    sideExpand:'Expand sidebar',
+    aiEyebrow:'DokanMind · AI Assistant',
+    aiTitle:'Ask DokanMind AI',
+    aiSub:'Chat in English or Bangla about your cash, baki dues, stock, and safe restocking.',
+    aiBack:'← Back',
+    aiClear:'Clear chat',
+    aiBotName:'DokanMind Assistant',
+    aiBotStatus:'Connected to live shop snapshot · EN & বাংলা',
+    aiLive:'Live data',
+    aiSend:'Send →',
+    aiPlaceholder:'Ask about restocking, baki dues, cash reserve, or bills…',
+    aiNote:'Local shop-aware assistant powered by your live workspace data. No external API keys or customer data leave this device.',
+    aiFabTip:'Ask DokanMind AI',
+    aiChips:['What should I buy today?','Who owes me baki?','Why is my purchase budget capped?','What if collections are delayed?','Which items are running low?'],
+    aiCleared:'Conversation cleared.',
+    docTitle:'DokanMind AI — Cash-aware retail intelligence',
+    custPlaceholder:'Rahim / রহিম',
+    micLabel:'Speak Bangla',
+    toastBillUpdated:'Obligation updated.',
+    bills:{'Supplier invoice':'Supplier invoice','Shop rent':'Shop rent','Transport charge':'Transport charge'},
+    units:{kg:'kg',L:'L',pack:'pack',bar:'bar',pc:'pc'}
+  },
+  bn:{
+    brandSub:'খুচরা ব্যবসা বুদ্ধিমত্তা',
+    shopName:'রহমান জেনারেল স্টোর',
+    shopLoc:'মিরপুর, ঢাকা · নমুনা দোকান',
+    navLabel:'কর্মক্ষেত্র',
+    sideFoot:'বাংলাদেশের পাড়ার মুদি দোকানগুলোর জন্য তৈরি।<br><br>প্রতিযোগিতার নমুনা সংস্করণ · নমুনা তথ্য<br>সিদ্ধান্ত সহায়তা, আর্থিক পরামর্শ নয়।',
+    wsPrefix:'ব্যবসায়ী কর্মক্ষেত্র',
+    topSub:'রহমান জেনারেল স্টোর · বাংলাদেশি টাকা',
+    demoMode:'নমুনা অবস্থা',
+    exportData:'তথ্য নামান',
+    resetDemo:'পুনরায় শুরু',
+    nav:{overview:'সারসংক্ষেপ',inventory:'বুদ্ধিমান মজুত ক্রয়',ledger:'বাকি খাতা',forecast:'নগদ পূর্বাভাস',assistant:'বুদ্ধিমান সহকারী',pitch:'প্রতিযোগিতা বিবরণ'},
+    ovEyebrow:'আপনার দোকান, এক নজরে স্পষ্ট চিত্র',
+    ovTitle:'শুভ সকাল, রহমান।',
+    ovSub:'কী কিনবেন, কত টাকা পাওনা আছে, আর কত টাকা নিরাপদে খরচ করতে পারবেন তা জানুন।',
+    recordTx:'+ লেনদেন লিখুন',
+    invEyebrow:'দোকানমাইন্ড · মজুত ব্যবস্থাপনা',
+    invTitle:'বুদ্ধিমান মজুত ক্রয়',
+    invSub:'এমন ক্রয় পরিকল্পনা যা শুধু তাক নয়, আপনার নগদ তহবিলও সুরক্ষিত রাখে।',
+    setConstraints:'ক্রয়ের সীমা নির্ধারণ করুন',
+    setConstraintsSub:'এই ব্যবস্থাটি সাম্প্রতিক দৈনিক চাহিদা, বর্তমান মজুত, ক্রয়মূল্য এবং নগদ প্রবাহের ঝুঁকি বিশ্লেষণ করে।',
+    lblBudget:'সর্বোচ্চ ক্রয় সীমা (৳)',
+    lblReserve:'ন্যূনতম সংরক্ষিত নগদ (৳)',
+    lblHorizon:'মজুতের মেয়াদ',
+    lblCollection:'প্রত্যাশিত বাকি আদায়',
+    opt3d:'৩ দিন',opt5d:'৫ দিন',opt7d:'৭ দিন',opt14d:'১৪ দিন',
+    optCol60:'স্বাভাবিক (৬০%)',optCol20:'বিলম্বিত (২০%)',optCol0:'আদায় নেই (০%)',
+    btnRecalc:'পরিকল্পনা হালনাগাদ',
+    btnViewForecast:'নগদ পূর্বাভাস দেখুন',
+    invSnapTitle:'মজুতের বর্তমান চিত্র',
+    invSnapSub:'নিজের দোকানের পরিস্থিতি যাচাই করতে বর্তমান মজুত ও দৈনিক চাহিদা পরিবর্তন করুন।',
+    lgEyebrow:'বাকিসেন্স · বাকি খাতা',
+    lgTitle:'কার কাছে কত পাওনা জানুন।',
+    lgSub:'বাংলা বা ইংরেজিতে বাকি ও জমা লিখুন, আর হাতে খরচযোগ্য আসল নগদ দেখুন।',
+    quickEntryTitle:'বাংলায় দ্রুত হিসাব লেখা',
+    quickEntrySub:'লেনদেন লিখুন অথবা সুবিধা থাকলে কণ্ঠে বলুন। সংরক্ষণের আগে তথ্য যাচাই করুন।',
+    lblSentence:'লেনদেনের বাক্য',
+    btnExtract:'তথ্য বের করুন',
+    btnSpeak:'🎙 বাংলায় বলুন',
+    btnExample:'উদাহরণ নিন',
+    reviewTx:'লেনদেন যাচাই করুন',
+    lblCustomer:'ক্রেতার নাম',
+    lblKind:'লেনদেনের ধরন',
+    optCredit:'বাকি বিক্রি (বাকি)',
+    optPayment:'জমা / পরিশোধ (জমা)',
+    lblAmount:'টাকার পরিমাণ (৳)',
+    lblDue:'সম্ভাব্য পরিশোধের সময়',
+    btnSave:'নিশ্চিত ও সংরক্ষণ',
+    entryNote:'দ্রুত হিসাব লেখা শুধু আর্থিক বাকি সংরক্ষণ করে। বাস্তব মজুত আলাদাভাবে পরিবর্তন করুন। নিয়ম-ভিত্তিক বাংলা বিশ্লেষক সীমিত বাক্য ধরন সমর্থন করে।',
+    custBalTitle:'ক্রেতাদের বকেয়া',
+    custBalSub:'বকেয়া পাওনা হাতে থাকা নগদ টাকা নয়।',
+    txHistTitle:'লেনদেনের ইতিহাস',
+    txHistSub:'শুধুমাত্র এই যন্ত্রে সংরক্ষিত।',
+    fcEyebrow:'নগদ ব্যবস্থাপনা বুদ্ধিমত্তা',
+    fcTitle:'নগদ প্রবাহের পূর্বাভাস',
+    fcSub:'বাকি আদায় দেরি হলে পণ্য কেনার সক্ষমতায় কী প্রভাব পড়ে তা দেখুন।',
+    fc7Title:'৭ দিনের নগদ পূর্বাভাস',
+    fc7Sub:'ক্রয়ের সিদ্ধান্ত যাচাই করতে আদায়ের অনুমান পরিবর্তন করে দেখুন।',
+    lblSales:'প্রত্যাশিত দৈনিক নগদ বিক্রি (৳)',
+    lblExpenses:'প্রত্যাশিত দৈনিক পরিচালনা খরচ (৳)',
+    obTitle:'আসন্ন নির্ধারিত ব্যয়',
+    obSub:'নমুনা সরবরাহকারী পাওনা ও দোকান ভাড়া; পূর্বাভাসে অন্তর্ভুক্ত।',
+    fcLogicTitle:'পূর্বাভাসের নিয়ম',
+    fcLogicP1:'প্রারম্ভিক নগদ + সম্ভাব্য নগদ বিক্রি + পরিস্থিতি-ভিত্তিক বাকি আদায় − দৈনিক পরিচালনা ব্যয় − নির্ধারিত পাওনা − প্রস্তাবিত ক্রয়। বাকি বিক্রি নগদ বাড়ায় না। ভবিষ্যতে আদায়ের আশা থাকলেও পরিকল্পনাকারী কখনো সংরক্ষিত নগদ বাদে হাতে থাকা টাকার বেশি খরচ করে না।',
+    fcLogicP2:'এই পূর্বাভাস একটি নির্ধারিত গাণিতিক পদ্ধতি, প্রশিক্ষিত কৃত্রিম বুদ্ধিমত্তা নয়। বাস্তব বিক্রি ও আদায় ভিন্ন হতে পারে।',
+    ptEyebrow:'প্রতিযোগিতা উপস্থাপনা',
+    ptTitle:'খাতা থেকে নগদ বুদ্ধিমত্তা।',
+    ptSub:'একটি সিদ্ধান্ত সহায়ক ব্যবস্থা যা বাকি খাতা, মজুত এবং কার্যকরী মূলধনকে যুক্ত করে।',
+    ptOppEye:'বাজার সম্ভাবনা',
+    ptOppTitle:'১৩ লক্ষ+ ক্ষুদ্র ব্যবসায়ী',
+    ptOppSub:'বাংলাদেশের জন্য ২০১৮ সালের UNCDF অনুমান; এটি বর্তমান অর্থপ্রদানকারী গ্রাহক সংখ্যা নয়।',
+    ptSource:'উৎস ↗',
+    ptProbTitle:'৩০% · সমস্যা ও সমাধানের সামঞ্জস্য',
+    ptProbP:'বাকিতে বিক্রি করলে নগদ টাকা আটকে থাকে, অথচ সরবরাহকারীর পাওনা ও জরুরি পণ্য কিনতে নগদ লাগে। আলাদা খাতা ও অনুমান-নির্ভর ক্রয়ের কারণে পাওনার সাথে নিরাপদ ব্যয়সীমা মেলানো কঠিন হয়।',
+    ptStep1:'<strong>০১ · লিপিবদ্ধ</strong>বাংলা-বান্ধব বাকি ও জমার হিসাব',
+    ptStep2:'<strong>০২ · পূর্বাভাস</strong>আদায় ও নির্ধারিত ব্যয়ের চাপ পরীক্ষা',
+    ptStep3:'<strong>০৩ · সিদ্ধান্ত</strong>ব্যয়সীমা-ভিত্তিক পণ্য ক্রয় পরিকল্পনা',
+    ptProbNote:'নির্দিষ্ট সমস্যার তীব্রতা ও হার অনুমান-নির্ভর, যা দোকানদারদের সাক্ষাৎকারের মাধ্যমে যাচাই প্রয়োজন।',
+    ptMktTitle:'২৫% · বাজার ও বিকল্পসমূহ',
+    ptMktP:'প্রাথমিক লক্ষ্য: ঢাকার মিরপুরের স্ব-পরিচালিত মুদি দোকান, যারা বাকিতে নিত্যপণ্য বিক্রি করে।',
+    ptAlt1:'খাতা, লেনদেন, ঋণ',
+    ptAlt2:'পাইকারি পণ্য সংগ্রহ',
+    ptAlt3:'ব্যবসা-থেকে-ব্যবসা পণ্য সংগ্রহ ও সরবরাহ',
+    ptMktNote:'স্বাতন্ত্র্যের অনুমান: সরবরাহকারী-নিরপেক্ষ নগদ-সচেতন মজুত পরিকল্পনা। প্রতিযোগীদের অনুরূপ সুবিধা নেই এমন দাবি করা হচ্ছে না।',
+    ptBizTitle:'২০% · ব্যবসায়িক কাঠামো ও একক অর্থনীতি',
+    ptBizP:'বিনামূল্যে মৌলিক খাতা; পূর্বাভাস ও ক্রয় পরামর্শের জন্য প্রস্তাবিত মাসিক ৳২৯৯ উন্নত সংস্করণ। যাচাইয়ের পর পরিবেশক অনুমোদন।',
+    lblPaid:'সদস্য দোকানদার',
+    lblPrice:'মাসিক মূল্য (৳)',
+    lblCost:'পরিবর্তনশীল খরচ / দোকান (৳)',
+    lblFixed:'মাসিক স্থায়ী খরচ (৳)',
+    ptBizNote:'শুধুমাত্র উদাহরণস্বরূপ অনুমান; কর ও অনির্ধারিত গ্রাহক-অর্জন ব্যয় অন্তর্ভুক্ত নয়।',
+    ptSdgTitle:'১০% · টেকসই উন্নয়ন লক্ষ্যমাত্রার প্রভাব',
+    ptSdg8:'টেকসই উন্নয়ন লক্ষ্য ৮ · লক্ষ্য ৮.৩',
+    ptSdg8P:'সঠিক হিসাব ও মূলধন বণ্টনের মাধ্যমে ক্ষুদ্র উদ্যোগের উৎপাদনশীলতা ও প্রবৃদ্ধি সহায়তা।',
+    ptSdg12:'টেকসই উন্নয়ন লক্ষ্য ১২ · লক্ষ্য ১২.৩',
+    ptSdg12P:'দ্বিতীয় লক্ষ্য অনুমান: চাহিদা-সচেতন ক্রয়ের মাধ্যমে খাদ্য অপচয় কমানো।',
+    ptPilotH:'পরীক্ষামূলক পরিমাপক',
+    ptPilotP:'পণ্যভিত্তিক মজুত শূন্য থাকার দিন · নগদ সংকটের দিন · বকেয়া পাওনার পরিমাণ · নষ্ট খাদ্যের কেজি · হিসাব রাখার সময়।',
+    ptUn8:'জাতিসংঘ লক্ষ্য ৮',ptUn12:'জাতিসংঘ লক্ষ্য ১২',
+    ptSdgNote:'এগুলো প্রকল্পের নিজস্ব পরিমাপক, জাতিসংঘের আনুষ্ঠানিক সূচক নয়। বাস্তব প্রভাব এখনো পরিমাপ করা হয়নি।',
+    ptTechTitle:'১৫% · কারিগরি সম্ভাব্যতা',
+    ptTechP1:'কার্যকর স্বয়ংসম্পূর্ণ নমুনা সংস্করণ: যন্ত্রের নিজস্ব সংরক্ষণ ব্যবস্থা, ব্যাখ্যাযোগ্য চাহিদা অনুমান, সীমাবদ্ধ বণ্টন, নগদ পূর্বাভাস এবং সীমিত বাংলা লেখা বিশ্লেষণ। কণ্ঠস্বর গ্রহণে ইন্টারনেট লাগতে পারে। কোনো কেন্দ্রীয় সার্ভার, সংযোগ চাবি বা ব্যাংক সংযোগ নেই।',
+    ptTechP2:'পূর্ণাঙ্গ বাস্তবায়ন পরিকল্পনা: ব্যবসায়ী-অনুমোদিত খাতা → সুরক্ষিত তথ্যভাণ্ডার → বিশ্লেষণ সেবা (যাচাইকৃত চাহিদা পূর্বাভাস ও সর্বোত্তম ক্রয় পরিকল্পনা) → বাংলা-প্রথম ওয়েব প্রয়োগ। তথ্য সুরক্ষা ও সম্মতি নিশ্চিত করা হবে।',
+    ptValH:'উপস্থাপনার আগে মাঠ পর্যায়ের যাচাই',
+    ptValP:'১০–২০টি দোকানের সাক্ষাৎকার নিন; ১৪–৩০ দিনের নামবিহীন লেনদেন ও মজুত তথ্য সংগ্রহ করুন; মূল্য প্রদানের আগ্রহ যাচাই করুন এবং পরীক্ষামূলক পর্যায়ে বর্তমান ক্রয় ও নগদ ফলাফলের সাথে তুলনা করুন।',
+    // Dynamic copy
+    todayDecision:'✦ আজকের সিদ্ধান্ত',
+    heroBuy:v=>`আপনার সংরক্ষিত নগদ না ছুঁয়ে ${v} টাকার পণ্য কিনুন।`,
+    heroHold:'এই মুহূর্তে নতুন পণ্য কেনা স্থগিত রাখুন।',
+    heroReqPartial:v=>`সম্পূর্ণ মজুত চাহিদা: ${v}। নিরাপদ পরিকল্পনায় ফুরিয়ে আসা জরুরি পণ্য আগে রাখা হয়েছে।`,
+    heroReqOk:'আপনার প্রয়োজনীয় মজুতের মেয়াদ বর্তমান পরিকল্পনার মধ্যেই রয়েছে।',
+    heroLowCeiling:(lim,minCost)=>`আপনার ${lim} ক্রয় সীমা সবচেয়ে কম দামি প্রয়োজনীয় পণ্যের (${minCost}) চেয়ে কম।`,
+    heroDuesTail:v=>`${v} ক্রেতাদের কাছে পাওনা আছে, তবে তা এখনো নগদ নয়।`,
+    reviewPlan:'ক্রয় পরিকল্পনা দেখুন →',
+    mCash:'হাতে নগদ টাকা',mCashHint:'এখনই খরচযোগ্য',
+    mDues:'ক্রেতাদের বাকি',mDuesHint:n=>`${nfmt(n)} জন সক্রিয় ক্রেতার বকেয়া`,
+    mLimit:'নিরাপদ ক্রয় সীমা',mLimitHint:'সংরক্ষিত নগদ ও পাওনা বাদে',
+    mLow:'কম মজুতের পণ্য',mLowHint:'২ দিনের কম মজুত বাকি',
+    cashOutlook:'নগদ প্রবাহের চিত্র',
+    scenarioSub:p=>`৭ দিনের পূর্বাভাস · ${nfmt(p)}% আদায় অনুমান`,
+    explore:'বিস্তারিত',
+    lowestAfter:(l,r)=>`পরিকল্পনার পর সর্বনিম্ন সম্ভাব্য নগদ: <b>${l}</b> · সংরক্ষিত নগদ ${r}`,
+    priorityStock:'অগ্রাধিকারমূলক মজুত',
+    rankedDays:'অবশিষ্ট দিনের ভিত্তিতে সাজানো',
+    leftDays:(q,u,d)=>`${q} ${u} বাকি · ${d} দিন`,
+    buyQty:q=>`কিনুন ${q}`,
+    hold:'রাখুন',
+    seeAllInv:'সব মজুত দেখুন',
+    collectTitle:'আদায় করুন, তারপর বিনিয়োগ করুন',
+    collectSub:'বাস্তব জমা লিখলেই নগদ ও ক্রয় পরিকল্পনা স্বয়ংক্রিয়ভাবে হালনাগাদ হবে।',
+    openLedger:'খাতা খুলুন',
+    expectedIn:d=>`${d} দিনে আদায়ের আশা`,
+    noDues:'কোনো বকেয়া পাওনা নেই।',
+    cashProtection:'নগদ সুরক্ষা',
+    maxRecToday:'আজকের সর্বোচ্চ প্রস্তাবিত ক্রয়',
+    segRes:'সংরক্ষিত',segPlan:'পরিকল্পনা',segBuf:'অতিরিক্ত',
+    curCash:'বর্তমান নগদ',cashRes:'সংরক্ষিত নগদ',lowBefore:'কেনার আগে সর্বনিম্ন নগদ',fullReq:'সম্পূর্ণ মজুত চাহিদা',
+    resRiskWarn:'কেনার আগেই সংরক্ষিত নগদ ঝুঁকিতে আছে। বাকি আদায় করুন বা খরচ কমান।',
+    resConstrained:'হাতে থাকা নগদ ও পূর্বাভাসের সর্বনিম্ন স্থিতি অনুযায়ী ব্যয়সীমা নির্ধারিত হয়েছে।',
+    recOrder:'প্রস্তাবিত ক্রয় তালিকা',
+    recOrderSub:'অগ্রাধিকারভিত্তিক বণ্টন: সবচেয়ে কম দিনের মজুতকে অগ্রাধিকার; সমান অবস্থানে মুনাফার হার বিবেচিত। এটি সর্বোচ্চ গাণিতিক সমাধানকারী নয়।',
+    dayTarget:h=>`${nfmt(h)} দিনের লক্ষ্য`,
+    thProduct:'পণ্য',thNeed:'প্রয়োজন',thBuy:'কিনুন',thUnitCost:'একক দর',thAmount:'মোট টাকা',thDecision:'সিদ্ধান্ত',
+    decCovered:'পর্যাপ্ত',decFull:'সম্পূর্ণ',decPartial:'আংশিক',decDeferred:'স্থগিত',
+    purchTotal:'মোট ক্রয়মূল্য',cashAfter:'কেনার পর নগদ',
+    btnConfirmBuy:'ক্রয় নিশ্চিত ও মজুত হালনাগাদ',btnCsv:'ক্রয় তালিকা নামান (CSV)',
+    confirmNote:'নিশ্চিত করলে নগদ ক্রয় অনুকরণ করা হবে: মজুত বাড়বে ও নগদ কমবে। এটি বাস্তব সরবরাহকারী ফরমায়েশ পাঠায় না।',
+    thStock:'মজুত',thDaily:'দৈনিক চাহিদা',thCov:'মেয়াদ',
+    daysUnit:d=>`${d} দিন`,noDemand:'চাহিদা নেই',
+    mOutBaki:'মোট বকেয়া বাকি',mOutBakiHint:'নগদে যুক্ত নয়',
+    mCashRepayHint:'জমা হলে নগদ বাড়ে',
+    mDue7:'আগামী ৭ দিনে প্রাপ্য',mDue7Hint:'আদায় অনুমান ছাড়ের আগে',
+    mRepaid:'মোট আদায়কৃত জমা',mRepaidHint:'নমুনা শুরুর পর থেকে',
+    outBal:'বকেয়া হিসাব',recPayment:'জমা লিখুন',noOutBal:'কোনো ক্রেতার বকেয়া নেই।',
+    thRecorded:'তারিখ',thCustomer:'ক্রেতা',thType:'ধরন',thCashEff:'নগদে প্রভাব',
+    typeCredit:'বাকি বিক্রি',typePayment:'জমা',noChange:'পরিবর্তন নেই',demoOpening:'নমুনা শুরু',
+    scenNormal:'স্বাভাবিক · ৬০%',scenDelayed:'বিলম্বিত · ২০%',scenNone:'আদায় নেই',
+    fcCallout:(s,l,risk)=>`প্রস্তাবিত ${s} ক্রয়ের পর সর্বনিম্ন সম্ভাব্য নগদ <b>${l}</b>। ${risk?'সংরক্ষিত নগদের নিচে নামার আশঙ্কা রয়েছে।':'এই পরিস্থিতিতে সংরক্ষিত নগদ সুরক্ষিত আছে।'}`,
+    thDay:'দিন',thInflow:'নগদ আয়',thCollect:'এর মধ্যে আদায়',thOutflow:'ব্যয়',thBefore:'কেনার আগে',thAfter:'কেনার পরে',
+    today:'আজ',dayN:d=>`দিন ${nfmt(d)}`,dayShort:d=>`দিন ${nfmt(d)}`,
+    thExpense:'ব্যয়ের খাত',thDue:'সময়',
+    legAfter:'কেনার পরে',legBefore:'কেনার আগে',legNoCol:'আদায় ও ক্রয় ছাড়া',legReserve:'সংরক্ষিত নগদ',
+    tipSafe:'নিরাপদ',tipBelow:'সংরক্ষিত সীমার নিচে',tipNoCol:'আদায় ছাড়া',tipIn:'আয়',tipOut:'ব্যয়',
+    econRev:'মাসিক আয়',econSur:'মাসিক পরিচালন উদ্বৃত্ত',econBe:'আয়-ব্যয় সমতার দোকান',econNo:'অর্জনযোগ্য নয়',
+    econVar:'পরিবর্তনশীল',econFix:'স্থায়ী',econSurLbl:'উদ্বৃত্ত',econDefLbl:'ঘাটতি',
+    // Status & toasts
+    toastPlanUpdated:'ক্রয় পরিকল্পনা হালনাগাদ হয়েছে।',
+    toastInvUpdated:'মজুত হালনাগাদ হয়েছে।',
+    confirmBuy:v=>`${v} টাকার ক্রয় অনুকরণ করবেন? এতে নগদ কমবে এবং মজুত বাড়বে।`,
+    toastBuyDone:'ক্রয় সংরক্ষিত হয়েছে। মজুত ও নগদ হালনাগাদ হয়েছে।',
+    errNum:'সংখ্যার পরে টাকা বা taka লিখুন।',
+    errName:'প্রথমে ক্রেতার নাম লিখুন।',
+    okExtract:'সংরক্ষণের আগে তথ্যগুলো যাচাই করে নিন।',
+    toastNoSpeech:'কণ্ঠস্বর শনাক্তকরণ চালু নেই। বাংলায় লিখে দিন।',
+    toastMicErr:'কণ্ঠস্বর গ্রহণের সুবিধা পাওয়া যায়নি। লিখে দিন।',
+    toastListening:'শুনছি… ক্রেতার নাম, টাকা এবং বাকি বা জমা বলুন।',
+    toastSpeechErr:'কণ্ঠস্বর সেবা কাজ করছে না। লিখে দিন।',
+    errValid:'সঠিক নাম এবং পূর্ণ সংখ্যায় টাকা লিখুন।',
+    errOverpay:'জমার পরিমাণ বকেয়ার চেয়ে বেশি বা ক্রেতা খুঁজে পাওয়া যায়নি।',
+    okSaved:'সফলভাবে সংরক্ষিত হয়েছে।',
+    toastPaySaved:'জমা সংরক্ষিত হয়েছে। নগদ ও ক্রয় পরিকল্পনা হালনাগাদ হয়েছে।',
+    toastCreditSaved:'বাকি বিক্রি সংরক্ষিত হয়েছে। নগদ অপরিবর্তিত।',
+    confirmReset:'নমুনার সব পরিবর্তন মুছে প্রথম থেকে শুরু করবেন?',
+    toastReset:'নমুনা প্রথম অবস্থায় ফেরানো হয়েছে।',
+    toastLang:'বাংলা ভাষায় পরিবর্তিত হয়েছে।',
+    sideCollapse:'পাশের তালিকা ছোট করুন',
+    sideExpand:'পাশের তালিকা বড় করুন',
+    aiEyebrow:'দোকানমাইন্ড · বুদ্ধিমান সহকারী',
+    aiTitle:'দোকানমাইন্ড সহকারীকে জিজ্ঞাসা করুন',
+    aiSub:'আপনার নগদ, বাকি পাওনা, মজুত এবং নিরাপদ ক্রয় নিয়ে বাংলা বা ইংরেজিতে কথা বলুন।',
+    aiBack:'← ফিরে যান',
+    aiClear:'আলাপ মুছুন',
+    aiBotName:'দোকানমাইন্ড সহকারী',
+    aiBotStatus:'দোকানের তাৎক্ষণিক তথ্যের সাথে যুক্ত · বাংলা ও ইংরেজি',
+    aiLive:'তাৎক্ষণিক তথ্য',
+    aiSend:'পাঠান →',
+    aiPlaceholder:'পণ্য ক্রয়, বাকি পাওনা, সংরক্ষিত নগদ বা ব্যয় সম্পর্কে প্রশ্ন লিখুন…',
+    aiNote:'দোকানের তাৎক্ষণিক হিসাবের ভিত্তিতে চালিত নিজস্ব সহকারী। কোনো ব্যক্তিগত তথ্য এই যন্ত্রের বাইরে যায় না।',
+    aiFabTip:'দোকানমাইন্ড সহকারীকে জিজ্ঞাসা করুন',
+    aiChips:['আজ কী কী কিনব?','কার কাছে কত বাকি আছে?','ক্রয় সীমা কম কেন?','বাকি আদায় দেরি হলে কী হবে?','কোন পণ্যগুলো ফুরিয়ে আসছে?'],
+    aiCleared:'কথোপকথন মুছে ফেলা হয়েছে।',
+    docTitle:'দোকানমাইন্ড এআই — নগদ-সচেতন খুচরা ব্যবসা বুদ্ধিমত্তা',
+    custPlaceholder:'রহিম / Rahim',
+    micLabel:'বাংলায় বলুন',
+    toastBillUpdated:'নির্ধারিত ব্যয় হালনাগাদ হয়েছে।',
+    bills:{'Supplier invoice':'সরবরাহকারীর পাওনা','Shop rent':'দোকান ভাড়া','Transport charge':'পরিবহন খরচ'},
+    units:{kg:'কেজি',L:'লিটার',pack:'প্যাকেট',bar:'টুকরা',pc:'টি'}
+  }
+};
+
+const t=(k,...args)=>{
+  const val=I18N[lang][k];
+  return typeof val==='function'?val(...args):val;
+};
+const prodName=r=>lang==='bn'?r.bn:r.name;
+const prodSub=r=>lang==='bn'?`${r.name} · ${I18N.bn.units[r.unit]||r.unit}`:`${r.bn} · ${r.unit}`;
+const unitLbl=u=>I18N[lang].units[u]||u;
+
+const initial=()=>({
+  cash:18000,budget:18000,reserve:5000,horizon:5,collection:.6,sales:2400,expenses:1700,
+  stock:[
+    {name:'Miniket rice',bn:'চাল',unit:'kg',qty:12,cost:68,price:76,daily:14},
+    {name:'Soybean oil',bn:'সয়াবিন তেল',unit:'L',qty:7,cost:165,price:180,daily:7},
+    {name:'Red lentils',bn:'ডাল',unit:'kg',qty:7,cost:110,price:125,daily:5},
+    {name:'Detergent',bn:'ডিটারজেন্ট',unit:'pack',qty:12,cost:80,price:92,daily:5},
+    {name:'Biscuits',bn:'বিস্কুট',unit:'pack',qty:24,cost:20,price:25,daily:7},
+    {name:'Soap',bn:'সাবান',unit:'bar',qty:16,cost:45,price:52,daily:4},
+    {name:'Shampoo sachet',bn:'শ্যাম্পু',unit:'pc',qty:60,cost:3,price:4,daily:8},
+    {name:'Tea',bn:'চা',unit:'pack',qty:18,cost:95,price:110,daily:3}
+  ],
+  entries:[
+    {id:1,name:'রহিম',type:'credit',amount:3600,due:3,stamp:'Demo opening'},
+    {id:2,name:'করিম',type:'credit',amount:2800,due:4,stamp:'Demo opening'},
+    {id:3,name:'সালমা',type:'credit',amount:2200,due:6,stamp:'Demo opening'},
+    {id:4,name:'মিনা',type:'credit',amount:1400,due:14,stamp:'Demo opening'}
+  ],
+  bills:[
+    {name:'Supplier invoice',day:2,amount:7400},
+    {name:'Shop rent',day:5,amount:6200},
+    {name:'Transport charge',day:7,amount:1000}
+  ],
+  purchases:[]
+});
+
+const STORAGE_KEY='dokanmind-v2';
+function loadState(){
+  const base=initial();
+  try{
+    const raw=JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if(!raw||typeof raw!=='object'||Array.isArray(raw))return base;
+    const num=(k,fb,max=10000000)=>Number.isFinite(Number(raw[k]))?Math.max(0,Math.min(max,Number(raw[k]))):fb;
+    const col=Number(raw.collection);
+    const hor=Number(raw.horizon);
+    const validStock=Array.isArray(raw.stock)&&raw.stock.length
+      ? raw.stock.filter(x=>x&&typeof x.name==='string'&&x.name.trim()&&Number(x.cost)>0).map((x,i)=>{
+          const fb=base.stock[i]||{bn:x.name,unit:'pc',qty:0,cost:1,price:1,daily:0};
+          return {
+            name:x.name.trim(),
+            bn:typeof x.bn==='string'&&x.bn.trim()?x.bn.trim():fb.bn,
+            unit:typeof x.unit==='string'&&x.unit.trim()?x.unit.trim():fb.unit,
+            qty:Math.max(0,Math.min(10000,Math.floor(Number(x.qty)||0))),
+            cost:Math.max(1,Math.min(1000000,Number(x.cost)||fb.cost)),
+            price:Math.max(0,Math.min(1000000,Number(x.price)||fb.price)),
+            daily:Math.max(0,Math.min(1000,Math.floor(Number(x.daily)||0)))
+          };
+        })
+      : base.stock;
+    const validEntries=Array.isArray(raw.entries)
+      ? raw.entries.filter(e=>e&&typeof e.name==='string'&&e.name.trim()&&(e.type==='credit'||e.type==='payment')&&Number(e.amount)>0).map((e,i)=>({
+          id:Number.isFinite(Number(e.id))?Number(e.id):Date.now()+i,
+          name:e.name.trim(),
+          type:e.type,
+          amount:Math.min(1000000,Math.round(Number(e.amount))),
+          due:Math.max(1,Math.min(365,Math.round(Number(e.due)||7))),
+          stamp:typeof e.stamp==='string'&&e.stamp?e.stamp:'Demo opening'
+        }))
+      : base.entries;
+    const validBills=Array.isArray(raw.bills)
+      ? raw.bills.filter(b=>b&&typeof b.name==='string'&&b.name.trim()&&Number(b.amount)>=0).map(b=>({
+          name:b.name.trim(),
+          day:Math.max(1,Math.min(30,Math.round(Number(b.day)||1))),
+          amount:cap(b.amount)
+        }))
+      : base.bills;
+    return {
+      cash:num('cash',base.cash),
+      budget:num('budget',base.budget),
+      reserve:num('reserve',base.reserve),
+      horizon:[3,5,7].includes(hor)?hor:base.horizon,
+      collection:Number.isFinite(col)&&col>=0&&col<=1?col:base.collection,
+      sales:num('sales',base.sales),
+      expenses:num('expenses',base.expenses),
+      stock:validStock.length?validStock:base.stock,
+      entries:validEntries,
+      bills:validBills,
+      purchases:Array.isArray(raw.purchases)?raw.purchases:[]
+    };
+  }catch{return base}
+}
+let state=loadState();
+let current='overview';
+let prevTab='overview';
+let timer;
+let lastEntryId=null;
+let aiMessages=[];
+let aiTyping=false;
+const prevMetrics=new Map();
+const rafHandles=new Map();
+const chartStore=new Map();
+const activeTipDay=new Map();
+
+function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}catch{}}
+function toast(msg){
+  const el=$('toast');
+  el.textContent=msg;
+  el.hidden=false;
+  el.style.animation='none';
+  void el.offsetWidth;
+  el.style.animation='';
+  clearTimeout(timer);
+  timer=setTimeout(()=>el.hidden=true,3500);
+}
+
+const icons={
+  overview:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  inventory:'<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>',
+  ledger:'<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M8 3v18M11 8h6M11 12h6M11 16h4"/>',
+  forecast:'<path d="M3 3v18h18M7 15l4-5 4 3 5-7"/>',
+  assistant:'<path d="M6.8 10L9.5 4.8h5L17.2 10"/><path d="M3.2 10h17.6v2.2H3.2z"/><path d="M5.2 12.2l1.8 6.3a1.5 1.5 0 0 0 1.4 1.1h7.2a1.5 1.5 0 0 0 1.4-1.1l1.8-6.3"/><circle cx="9.8" cy="15.3" r=".7" fill="currentColor"/><circle cx="14.2" cy="15.3" r=".7" fill="currentColor"/><path d="M10.6 17.2c.8.7 2 .7 2.8 0"/>',
+  pitch:'<path d="M4 4h16v12H4zM12 16v5M8 21h8M7 12l3-3 3 2 4-4"/>'
+};
+
+let sideCollapsed=false;
+try{sideCollapsed=localStorage.getItem('dokanmind-side-collapsed')==='1'}catch{}
+
+function applySidebar(){
+  const sh=$('shell'),btn=$('sideToggle');
+  if(sh)sh.classList.toggle('collapsed',sideCollapsed);
+  if(btn){
+    const lbl=sideCollapsed?t('sideExpand'):t('sideCollapse');
+    btn.setAttribute('aria-expanded',sideCollapsed?'false':'true');
+    btn.setAttribute('aria-label',lbl);
+    btn.title=lbl;
+  }
+}
+
+function toggleSidebar(){
+  sideCollapsed=!sideCollapsed;
+  try{localStorage.setItem('dokanmind-side-collapsed',sideCollapsed?'1':'0')}catch{}
+  applySidebar();
+}
+
+function renderNav(){
+  const navNames=I18N[lang].nav;
+  $('nav').innerHTML=Object.keys(navNames).map(k=>`<button class="nav${k===current?' active':''}" data-tab="${k}" data-tip="${esc(navNames[k])}" aria-current="${k===current?'page':'false'}" onclick="go('${k}')"><svg viewBox="0 0 24 24">${icons[k]}</svg><span class="nav-text">${navNames[k]}</span></button>`).join('');
+  $('crumb').textContent=navNames[current];
+}
+
+function applyI18n(){
+  if(document.documentElement)document.documentElement.lang=lang;
+  document.title=t('docTitle');
+  const tog=$('langToggle');
+  if(tog)tog.dataset.lang=lang;
+  document.querySelectorAll('[data-lang-btn]').forEach(b=>{
+    const on=b.dataset.langBtn===lang;
+    b.classList.toggle('active',on);
+    b.setAttribute('aria-pressed',on?'true':'false');
+  });
+  document.querySelectorAll('[data-i18n]').forEach(el=>{
+    const key=el.dataset.i18n;
+    if(I18N[lang][key]!==undefined)el.textContent=I18N[lang][key];
+  });
+  document.querySelectorAll('[data-i18n-html]').forEach(el=>{
+    const key=el.dataset.i18nHtml;
+    if(I18N[lang][key]!==undefined)el.innerHTML=I18N[lang][key];
+  });
+  const aiIn=$('aiInput');
+  if(aiIn)aiIn.placeholder=t('aiPlaceholder');
+  const custIn=$('customer');
+  if(custIn)custIn.placeholder=t('custPlaceholder');
+  const aiMic=$('aiMicBtn');
+  if(aiMic){aiMic.title=t('micLabel');aiMic.setAttribute('aria-label',t('micLabel'))}
+  const aiFab=$('aiFab');
+  if(aiFab){aiFab.title=t('aiFabTip');aiFab.setAttribute('aria-label',t('aiFabTip'))}
+  renderNav();
+  applySidebar();
+}
+
+function setLang(l){
+  if(l!=='en'&&l!=='bn')return;
+  if(l===lang)return;
+  lang=l;
+  try{localStorage.setItem('dokanmind-lang',lang)}catch{}
+  const sh=$('shell');
+  if(sh&&!reduceMotion()){
+    sh.classList.remove('lang-swap');
+    void sh.offsetWidth;
+    sh.classList.add('lang-swap');
+  }
+  applyI18n();
+  renderAll();
+  toast(t('toastLang'));
+}
+
+function openAssistant(){
+  go('assistant');
+  setTimeout(()=>{const inp=$('aiInput');if(inp)inp.focus()},60);
+}
+
+function go(k){
+  if(current&&current!=='assistant'&&k==='assistant')prevTab=current;
+  current=k;
+  document.querySelectorAll('.view').forEach(v=>{
+    const show=v.id===k;
+    v.hidden=!show;
+    v.classList.remove('entering');
+    if(show){void v.offsetWidth;v.classList.add('entering')}
+  });
+  document.querySelectorAll('.nav').forEach(b=>{
+    b.classList.toggle('active',b.dataset.tab===k);
+    b.setAttribute('aria-current',b.dataset.tab===k?'page':'false');
+  });
+  const fabWrap=$('aiFabWrap');
+  if(fabWrap)fabWrap.classList.toggle('is-hidden',k==='assistant');
+  if(document.body)document.body.classList.toggle('on-assistant',k==='assistant');
+  $('crumb').textContent=I18N[lang].nav[k];
+  renderAll();
+  window.scrollTo(0,0);
+}
+
+function balances(){
+  let map=new Map();
+  for(const e of state.entries){
+    if(!map.has(e.name))map.set(e.name,[]);
+    const a=map.get(e.name);
+    if(e.type==='credit')a.push({amount:e.amount,due:e.due});
+    else{
+      let left=e.amount;
+      for(const x of a){
+        let used=Math.min(left,x.amount);
+        x.amount-=used;
+        left-=used;
+        if(!left)break;
+      }
+    }
+  }
+  return [...map].map(([name,lots])=>({name,lots,balance:lots.reduce((s,x)=>s+x.amount,0)})).filter(x=>x.balance>0);
+}
+
+function totalDue(){return balances().reduce((s,x)=>s+x.balance,0)}
+
+function forecast(purchase=0,rate=state.collection){
+  let b=state.cash-purchase;
+  const lots=balances().flatMap(c=>c.lots);
+  let rows=[{day:0,cash:b,inflow:0,outflow:purchase,collect:0}];
+  for(let day=1;day<=7;day++){
+    let collect=lots.filter(x=>x.due===day).reduce((s,x)=>s+x.amount*rate,0);
+    let out=state.expenses+state.bills.filter(x=>x.day===day).reduce((s,x)=>s+x.amount,0);
+    let inflow=state.sales+collect;
+    b+=inflow-out;
+    rows.push({day,cash:b,inflow,outflow:out,collect});
+  }
+  return rows;
+}
+
+function planner(){
+  let min=Math.min(...forecast().map(x=>x.cash));
+  let safe=Math.max(0,Math.floor(Math.min(state.cash-state.reserve,min-state.reserve)));
+  let limit=Math.min(safe,state.budget);
+  let rows=state.stock.map((p,i)=>({...p,i,need:Math.max(0,Math.ceil(p.daily*state.horizon-p.qty)),buy:0}));
+  let left=limit;
+  while(true){
+    let c=rows.filter(p=>p.buy<p.need&&p.cost<=left).sort((a,b)=>
+      ((a.qty+a.buy)/Math.max(a.daily,.001))-((b.qty+b.buy)/Math.max(b.daily,.001))||
+      ((b.price-b.cost)/b.cost)-((a.price-a.cost)/a.cost)||
+      a.i-b.i
+    )[0];
+    if(!c)break;
+    c.buy++;
+    left-=c.cost;
+  }
+  return{rows,safe,limit,spent:limit-left,full:rows.reduce((s,p)=>s+p.need*p.cost,0),min};
+}
+
+function metric(label,value,hint,key='',raw=null,isCurrency=true,tone=''){
+  const prev=key?prevMetrics.get(key):undefined;
+  const changed=key&&raw!==null&&prev!==undefined&&prev!==raw;
+  const dataAttr=key&&raw!==null?` data-mkey="${key}" data-mfrom="${changed?prev:raw}" data-mto="${raw}" data-mcur="${isCurrency?1:0}"`:'';
+  const toneAttr=tone?` data-tone="${tone}"`:'';
+  return `<div class="metric${changed?' flash':''}"${toneAttr}><div class="label">${label}</div><div class="value"${dataAttr}>${value}</div><div class="hint">${hint}</div></div>`;
+}
+
+function animateMetrics(){
+  document.querySelectorAll('.metric .value[data-mkey]').forEach(el=>{
+    const key=el.dataset.mkey;
+    const from=Number(el.dataset.mfrom);
+    const to=Number(el.dataset.mto);
+    const isCur=el.dataset.mcur==='1';
+    if(rafHandles.has(key)){
+      if(typeof cancelAnimationFrame==='function')cancelAnimationFrame(rafHandles.get(key));
+      rafHandles.delete(key);
+    }
+    prevMetrics.set(key,to);
+    if(from===to||reduceMotion())return;
+    const start=performance.now(),dur=320;
+    function step(now){
+      const tProg=Math.min(1,(now-start)/dur);
+      const eased=1-Math.pow(1-tProg,3);
+      const cur=from+(to-from)*eased;
+      el.textContent=isCur?fmt(cur):nfmt(Math.round(cur));
+      if(tProg<1)rafHandles.set(key,requestAnimationFrame(step));
+      else{
+        el.textContent=isCur?fmt(to):nfmt(Math.round(to));
+        rafHandles.delete(key);
+      }
+    }
+    rafHandles.set(key,requestAnimationFrame(step));
+  });
+}
+
+function chart(p,cid='dash'){
+  const a=forecast(),b=forecast(p.spent),c=forecast(0,0);
+  const vs=[...a,...b,...c].map(x=>x.cash).concat(state.reserve,0);
+  let lo=Math.floor(Math.min(...vs)/1000)*1000,hi=Math.ceil(Math.max(...vs)/1000)*1000;
+  if(hi===lo)hi+=1000;
+  const x=i=>48+i*65,y=n=>205-(n-lo)/(hi-lo)*180;
+  const yRes=y(state.reserve);
+  const reserveZoneH=Math.max(0,205-yRes);
+  chartStore.set(cid,{a,b,c,lo,hi,reserve:state.reserve});
+
+  let grid=Array.from({length:5},(_,i)=>{
+    let v=lo+(hi-lo)*i/4;
+    let lbl=nfmt((v/1000).toFixed(v%1000?1:0))+(lang==='bn'?'হা':'k');
+    return `<line x1="48" y1="${y(v)}" x2="503" y2="${y(v)}" stroke="#e7ece5"/><text x="41" y="${y(v)+4}" text-anchor="end" font-size="10" fill="#6b7e70">${lbl}</text>`;
+  }).join('');
+
+  const pts=arr=>arr.map(r=>`${x(r.day)},${y(r.cash)}`).join(' ');
+  const areaPts=arr=>`${x(0)},205 ${pts(arr)} ${x(7)},205`;
+  let path=(arr,color,dash='',cls='')=>`<polyline class="${cls}" points="${pts(arr)}" fill="none" stroke="${color}" stroke-width="${dash?2:2.6}" stroke-linejoin="round" stroke-linecap="round" ${dash?'stroke-dasharray="'+dash+'"':''}/>`;
+
+  let hits=b.map(r=>{
+    const cx=x(r.day);
+    return `<rect class="chart-hit" x="${cx-32.5}" y="18" width="65" height="202" fill="transparent" data-day="${r.day}" onmouseenter="showChartTip('${cid}',${r.day})" onmousemove="showChartTip('${cid}',${r.day})" onclick="toggleChartTip(event,'${cid}',${r.day})"/>`;
+  }).join('');
+
+  return `<div class="chart-wrap" id="cw-${cid}" onmouseleave="hideChartTip('${cid}')">
+    <svg class="chart" viewBox="0 0 520 240" role="img" aria-label="Forecast chart, baseline and after proposed purchase">
+      <title>Seven-day cash projection in taka</title>
+      <defs>
+        <linearGradient id="strokeAfter-${cid}" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#0d8f86"/>
+          <stop offset="52%" stop-color="#177855"/>
+          <stop offset="100%" stop-color="#2bb374"/>
+        </linearGradient>
+        <linearGradient id="gradAfter-${cid}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0f9484" stop-opacity=".28"/>
+          <stop offset="55%" stop-color="#1e9c6a" stop-opacity=".11"/>
+          <stop offset="100%" stop-color="#176b4b" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="gradBefore-${cid}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#76b599" stop-opacity=".16"/>
+          <stop offset="100%" stop-color="#76b599" stop-opacity="0"/>
+        </linearGradient>
+        <linearGradient id="gradReserve-${cid}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#d98d2b" stop-opacity=".16"/>
+          <stop offset="100%" stop-color="#d98d2b" stop-opacity=".03"/>
+        </linearGradient>
+      </defs>
+      ${grid}
+      ${reserveZoneH>0?`<rect x="48" y="${yRes}" width="455" height="${reserveZoneH}" fill="url(#gradReserve-${cid})" rx="2"/>`:''}
+      <polygon class="chart-area" points="${areaPts(a)}" fill="url(#gradBefore-${cid})"/>
+      <polygon class="chart-area" points="${areaPts(b)}" fill="url(#gradAfter-${cid})"/>
+      <line x1="48" x2="503" y1="${yRes}" y2="${yRes}" stroke="#d1872c" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <line id="cg-${cid}" class="chart-guide" x1="48" x2="48" y1="22" y2="205" stroke="#0e7c7b" stroke-opacity=".4" stroke-dasharray="3 3" opacity="0"/>
+      ${path(c,'#aeb5b1','3 4')}
+      ${path(a,'#76b395','','chart-line')}
+      ${path(b,`url(#strokeAfter-${cid})`,'','chart-line')}
+      ${c.map(r=>`<circle class="chart-dot" data-series="c" data-day="${r.day}" cx="${x(r.day)}" cy="${y(r.cash)}" r="2.2" fill="#9ea6a2"/>`).join('')}
+      ${a.map(r=>`<circle class="chart-dot" data-series="a" data-day="${r.day}" cx="${x(r.day)}" cy="${y(r.cash)}" r="2.6" fill="#6aa98b"/>`).join('')}
+      ${b.map(r=>`<circle class="chart-dot" data-series="b" data-day="${r.day}" cx="${x(r.day)}" cy="${y(r.cash)}" r="3.4" fill="#12826c"><title>${r.day?t('dayN',r.day):t('today')}: ${fmt(r.cash)}</title></circle>`).join('')}
+      ${a.map(r=>`<text x="${x(r.day)}" y="226" text-anchor="middle" font-size="10" fill="#667970">${r.day?t('dayShort',r.day):t('today')}</text>`).join('')}
+      ${hits}
+    </svg>
+    <div class="chart-tip" id="ct-${cid}" aria-hidden="true"></div>
+  </div>
+  <div class="legend">
+    <span><i style="background:linear-gradient(135deg,#0d8f86,#2bb374)"></i>${t('legAfter')}</span>
+    <span><i style="background:#76b395"></i>${t('legBefore')}</span>
+    <span><i style="background:#aeb5b1"></i>${t('legNoCol')}</span>
+    <span><i style="background:#d1872c"></i>${t('legReserve')}</span>
+  </div>`;
+}
+
+function showChartTip(cid,day){
+  const data=chartStore.get(cid);
+  const wrap=$('cw-'+cid);
+  const tip=$('ct-'+cid);
+  const guide=$('cg-'+cid);
+  if(!data||!wrap||!tip||!guide)return;
+  const rA=data.a[day],rB=data.b[day],rC=data.c[day];
+  const cx=48+day*65;
+  guide.setAttribute('x1',cx);
+  guide.setAttribute('x2',cx);
+  guide.setAttribute('opacity','1');
+  wrap.querySelectorAll('.chart-dot').forEach(dot=>{
+    const on=Number(dot.dataset.day)===day;
+    dot.classList.toggle('active',on);
+    const base=dot.dataset.series==='b'?'3.4':dot.dataset.series==='a'?'2.6':'2.2';
+    dot.setAttribute('r',on?'5.2':base);
+  });
+  const risk=rB.cash<data.reserve;
+  tip.innerHTML=`<div class="chart-tip-head"><span>${day?t('dayN',day):t('today')}</span><span style="color:${risk?'#ffb5a7':'#c5edaa'}">${risk?t('tipBelow'):t('tipSafe')}</span></div>
+    <div class="chart-tip-row"><span><i style="background:#38b57d"></i>${t('legAfter')}</span><b>${fmt(rB.cash)}</b></div>
+    <div class="chart-tip-row"><span><i style="background:#94c49e"></i>${t('legBefore')}</span><b>${fmt(rA.cash)}</b></div>
+    <div class="chart-tip-row"><span><i style="background:#b6b8b4"></i>${t('tipNoCol')}</span><b>${fmt(rC.cash)}</b></div>
+    <div class="chart-tip-sub"><span>${t('tipIn')} +${fmt(rB.inflow)}</span><span>${t('tipOut')} −${fmt(rB.outflow)}</span></div>`;
+  const pct=cx/520;
+  const w=wrap.clientWidth;
+  const tipW=tip.offsetWidth||196;
+  let left=pct*w+14;
+  if(left+tipW>w-6)left=Math.max(6,pct*w-tipW-14);
+  tip.style.left=left+'px';
+  tip.style.top='12px';
+  tip.classList.add('show');
+  activeTipDay.set(cid,day);
+}
+
+function toggleChartTip(e,cid,day){
+  if(e&&e.stopPropagation)e.stopPropagation();
+  if(activeTipDay.get(cid)===day)hideChartTip(cid);
+  else showChartTip(cid,day);
+}
+
+function hideChartTip(cid){
+  activeTipDay.delete(cid);
+  const wrap=$('cw-'+cid),tip=$('ct-'+cid),guide=$('cg-'+cid);
+  if(tip)tip.classList.remove('show');
+  if(guide)guide.setAttribute('opacity','0');
+  if(wrap)wrap.querySelectorAll('.chart-dot.active').forEach(d=>{
+    d.classList.remove('active');
+    const base=d.dataset.series==='b'?'3.4':d.dataset.series==='a'?'2.6':'2.2';
+    d.setAttribute('r',base);
+  });
+}
+
+if(document.addEventListener){
+  document.addEventListener('click',e=>{
+    if(e&&e.target&&e.target.closest&&e.target.closest('.chart-wrap'))return;
+    for(const cid of [...activeTipDay.keys()])hideChartTip(cid);
+  });
+}
+
+function changeSetting(k,v){state[k]=cap(v);persist();renderAll(k)}
+function sync(k){for(const id of ['budget','reserve','horizon','collection','sales','expenses'])if(k!==id)$(id).value=state[id]}
+
+function covTone(days){return days<1.2?'danger':days<2?'warn':''}
+
+function renderAll(skip){
+  const p=planner();
+  const bals=balances();
+  const dues=bals.reduce((s,x)=>s+x.balance,0);
+  const atRisk=state.stock.filter(x=>x.daily>0&&x.qty/x.daily<2).length;
+  const afterPlan=forecast(p.spent);
+  const beforePlan=forecast();
+  const low=Math.min(...afterPlan.map(x=>x.cash));
+  const coverPct=p.full>0?Math.min(100,Math.round((p.spent/p.full)*100)):100;
+  sync(skip);
+
+  const neededCosts=p.rows.filter(r=>r.need>0).map(r=>r.cost);
+  const lowCeilingNote=(p.limit>0&&!p.spent&&neededCosts.length)?' '+t('heroLowCeiling',fmt(p.limit),fmt(Math.min(...neededCosts))):'';
+
+  $('dash').innerHTML=`<div class="hero">
+    <div>
+      <div class="eyebrow">${t('todayDecision')}</div>
+      <h2>${p.spent?t('heroBuy',fmt(p.spent)):t('heroHold')}</h2>
+      <p>${p.full>p.spent?t('heroReqPartial',fmt(p.full)):t('heroReqOk')}${lowCeilingNote} ${t('heroDuesTail',fmt(dues))}</p>
+      ${p.full>0?`<div class="hero-bar-wrap"><div class="hero-bar-meta"><span>${fmt(p.spent)} / ${fmt(p.full)}</span><span>${nfmt(coverPct)}%</span></div><div class="hero-bar"><span style="width:${coverPct}%"></span></div></div>`:''}
+    </div>
+    <button onclick="go('inventory')">${t('reviewPlan')}</button>
+  </div>
+  <div class="metrics">
+    ${metric(t('mCash'),fmt(state.cash),t('mCashHint'),'ov-cash',state.cash,true,'')}
+    ${metric(t('mDues'),fmt(dues),t('mDuesHint',bals.length),'ov-dues',dues,true,'amber')}
+    ${metric(t('mLimit'),fmt(p.limit),t('mLimitHint'),'ov-limit',p.limit,true,'teal')}
+    ${metric(t('mLow'),nfmt(atRisk),t('mLowHint'),'ov-risk',atRisk,false,atRisk?'warn':'')}
+  </div>
+  <div class="split">
+    <div class="panel">
+      <div class="panelhead">
+        <div><h2>${t('cashOutlook')}</h2><p class="subtle">${t('scenarioSub',Math.round(state.collection*100))}</p></div>
+        <button class="secondary small" onclick="go('forecast')">${t('explore')}</button>
+      </div>
+      ${chart(p,'ov')}
+      <div class="callout ${low<state.reserve?'warn':''}">${t('lowestAfter',fmt(low),fmt(state.reserve))}</div>
+    </div>
+    <div class="panel">
+      <div class="panelhead"><div><h2>${t('priorityStock')}</h2><p class="subtle">${t('rankedDays')}</p></div></div>
+      ${[...p.rows].sort((a,b)=>a.qty/Math.max(a.daily,.001)-b.qty/Math.max(b.daily,.001)).slice(0,4).map(r=>{
+        const days=r.daily?r.qty/r.daily:state.horizon;
+        const pct=Math.min(100,Math.round((days/Math.max(1,state.horizon))*100));
+        const labelName=prodName(r);
+        return `<div class="listrow"><div class="item"><div class="iconbox">${esc(labelName.slice(0,1))}</div><div><b>${esc(labelName)}</b><small>${t('leftDays',nfmt(r.qty),unitLbl(r.unit),r.daily?nfmt(days.toFixed(1)):'—')}</small><div class="meter ${r.daily?covTone(days):''}"><span style="width:${pct}%"></span></div></div></div><span class="badge ${r.daily&&days<2?'warn':''}">${r.buy?t('buyQty',nfmt(r.buy)):t('hold')}</span></div>`;
+      }).join('')}
+      <button class="secondary" style="margin-top:12px;width:100%" onclick="go('inventory')">${t('seeAllInv')}</button>
+    </div>
+  </div>
+  <div class="panel">
+    <div class="panelhead">
+      <div><h2>${t('collectTitle')}</h2><p class="subtle">${t('collectSub')}</p></div>
+      <button class="secondary small" onclick="go('ledger')">${t('openLedger')}</button>
+    </div>
+    ${bals.slice(0,3).map(c=>{
+      const share=dues>0?Math.round((c.balance/dues)*100):0;
+      const minDue=Math.min(...c.lots.filter(x=>x.amount>0).map(x=>x.due));
+      return `<div class="listrow"><div class="item"><div class="iconbox">${esc(c.name.slice(0,1))}</div><div><b>${esc(c.name)}</b><small>${t('expectedIn',nfmt(minDue))}</small><div class="meter warn"><span style="width:${share}%"></span></div></div></div><b>${fmt(c.balance)}</b></div>`;
+    }).join('')||`<p class="muted">${t('noDues')}</p>`}
+  </div>`;
+
+  const cashDenom=Math.max(1,state.cash);
+  const resW=Math.min(100,Math.round((state.reserve/cashDenom)*100));
+  const spW=Math.min(100-resW,Math.round((p.spent/cashDenom)*100));
+  const remW=Math.max(0,100-resW-spW);
+
+  $('budgetSummary').innerHTML=`<div class="eyebrow">${t('cashProtection')}</div>
+    <h2 style="font-size:29px;margin-top:10px;font-variant-numeric:tabular-nums">${fmt(p.limit)}</h2>
+    <p class="muted">${t('maxRecToday')}</p>
+    <div class="segwrap">
+      <div class="segbar" aria-hidden="true">
+        <span class="seg-reserve" style="width:${resW}%"></span>
+        <span class="seg-spend" style="width:${spW}%"></span>
+        <span class="seg-free" style="width:${remW}%"></span>
+      </div>
+      <div class="seg-legend">
+        <span><i style="background:#cf8f3a"></i>${t('segRes')}</span>
+        <span><i style="background:#176b4b"></i>${t('segPlan')}</span>
+        <span><i style="background:#94c99e"></i>${t('segBuf')}</span>
+      </div>
+    </div>
+    <div class="listrow"><span>${t('curCash')}</span><b>${fmt(state.cash)}</b></div>
+    <div class="listrow"><span>${t('cashRes')}</span><b>${fmt(state.reserve)}</b></div>
+    <div class="listrow"><span>${t('lowBefore')}</span><b>${fmt(p.min)}</b></div>
+    <div class="listrow"><span>${t('fullReq')}</span><b>${fmt(p.full)}</b></div>
+    <div class="callout ${p.min<state.reserve?'warn':''}">${p.min<state.reserve?t('resRiskWarn'):t('resConstrained')}</div>`;
+
+  $('planPanel').innerHTML=`<div class="panelhead">
+      <div><h2>${t('recOrder')}</h2><p class="subtle">${t('recOrderSub')}</p></div>
+      <span class="badge">${t('dayTarget',state.horizon)}</span>
+    </div>
+    ${p.full>0?`<div class="progress" aria-hidden="true"><span style="width:${coverPct}%"></span></div>`:''}
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>${t('thProduct')}</th><th class="num">${t('thNeed')}</th><th class="num">${t('thBuy')}</th><th class="num">${t('thUnitCost')}</th><th class="num">${t('thAmount')}</th><th>${t('thDecision')}</th></tr></thead>
+        <tbody>${p.rows.map(r=>`<tr><td><b>${esc(prodName(r))}</b> <span class="muted">/${unitLbl(r.unit)}</span></td><td class="num">${nfmt(r.need)}</td><td class="num"><b>${nfmt(r.buy)}</b></td><td class="num">${fmt(r.cost)}</td><td class="num">${fmt(r.buy*r.cost)}</td><td><span class="badge ${r.buy<r.need?'warn':''}">${r.need===0?t('decCovered'):r.buy===r.need?t('decFull'):r.buy?t('decPartial'):t('decDeferred')}</span></td></tr>`).join('')}</tbody>
+      </table>
+    </div>
+    <div class="divider"></div>
+    <div class="listrow"><b>${t('purchTotal')}</b><h2>${fmt(p.spent)}</h2></div>
+    <div class="listrow"><span>${t('cashAfter')}</span><b>${fmt(state.cash-p.spent)}</b></div>
+    <div class="actions" style="margin-top:14px">
+      <button ${p.spent?'':'disabled'} onclick="confirmPurchase()">${t('btnConfirmBuy')}</button>
+      <button class="secondary" ${p.spent?'':'disabled'} onclick="exportPlan()">${t('btnCsv')}</button>
+    </div>
+    <p class="note">${t('confirmNote')}</p>`;
+
+  $('stockTable').innerHTML=`<table>
+    <thead><tr><th>${t('thProduct')}</th><th>${t('thStock')}</th><th>${t('thDaily')}</th><th class="num">${t('thUnitCost')}</th><th>${t('thCov')}</th></tr></thead>
+    <tbody>${state.stock.map((r,i)=>{
+      const days=r.daily?r.qty/r.daily:0;
+      const pct=r.daily?Math.min(100,Math.round((days/Math.max(1,state.horizon))*100)):100;
+      return `<tr><td><b>${esc(prodName(r))}</b><br><span class="subtle">${esc(prodSub(r))}</span></td><td><input aria-label="${esc(r.name)} stock" type="number" min="0" max="10000" step="1" value="${r.qty}" style="width:80px" onchange="editStock(${i},'qty',this.value)"></td><td><input aria-label="${esc(r.name)} daily demand" type="number" min="0" max="1000" step="1" value="${r.daily}" style="width:80px" onchange="editStock(${i},'daily',this.value)"></td><td class="num">${fmt(r.cost)}</td><td>${r.daily?t('daysUnit',nfmt(days.toFixed(1))):t('noDemand')}<div class="meter ${r.daily?covTone(days):''}" style="max-width:92px"><span style="width:${pct}%"></span></div></td></tr>`;
+    }).join('')}</tbody>
+  </table>`;
+
+  const due7=bals.flatMap(c=>c.lots).filter(x=>x.due<=7).reduce((s,x)=>s+x.amount,0);
+  const repaid=state.entries.filter(x=>x.type==='payment').reduce((s,x)=>s+x.amount,0);
+  $('ledgerMetrics').innerHTML=
+    metric(t('mOutBaki'),fmt(dues),t('mOutBakiHint'),'lg-dues',dues,true,'amber')+
+    metric(t('mCash'),fmt(state.cash),t('mCashRepayHint'),'lg-cash',state.cash,true,'')+
+    metric(t('mDue7'),fmt(due7),t('mDue7Hint'),'lg-due7',due7,true,'teal')+
+    metric(t('mRepaid'),fmt(repaid),t('mRepaidHint'),'lg-rep',repaid,true,'');
+
+  $('customers').innerHTML=bals.map((c,i)=>{
+    const share=dues>0?Math.round((c.balance/dues)*100):0;
+    return `<div class="listrow"><div class="item"><div class="iconbox">${esc(c.name.slice(0,1))}</div><div><b>${esc(c.name)}</b><small>${t('outBal')}</small><div class="meter warn"><span style="width:${share}%"></span></div></div></div><div style="text-align:right"><b>${fmt(c.balance)}</b><button class="textlink" onclick="fillPayment(${i})">${t('recPayment')}</button></div></div>`;
+  }).join('')||`<p class="empty">${t('noOutBal')}</p>`;
+
+  $('history').innerHTML=`<table>
+    <thead><tr><th>${t('thRecorded')}</th><th>${t('thCustomer')}</th><th>${t('thType')}</th><th class="num">${t('thAmount')}</th><th>${t('thCashEff')}</th></tr></thead>
+    <tbody>${[...state.entries].reverse().map(e=>`<tr class="${e.id===lastEntryId?'row-new':''}"><td>${esc(e.stamp==='Demo opening'?t('demoOpening'):nfmt(e.stamp))}</td><td>${esc(e.name)}</td><td><span class="badge ${e.type==='credit'?'warn':''}">${e.type==='credit'?t('typeCredit'):t('typePayment')}</span></td><td class="num">${fmt(e.amount)}</td><td class="${e.type==='payment'?'positive':''}">${e.type==='credit'?t('noChange'):'+'+fmt(e.amount)}</td></tr>`).join('')}</tbody>
+  </table>`;
+  lastEntryId=null;
+
+  const maxFlow=Math.max(1,...afterPlan.map(r=>Math.max(r.inflow,r.outflow)));
+  $('scenarios').innerHTML=[[.6,t('scenNormal')],[.2,t('scenDelayed')],[0,t('scenNone')]].map(([v,lbl])=>`<button class="${state.collection===v?'':'secondary'}" onclick="changeSetting('collection',${v})">${lbl}</button>`).join('');
+  $('forecastContent').innerHTML=chart(p,'fc')+
+    `<div class="callout ${low<state.reserve?'warn':''}">${t('fcCallout',fmt(p.spent),fmt(low),low<state.reserve)}</div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>${t('thDay')}</th><th class="num">${t('thInflow')}</th><th class="num">${t('thCollect')}</th><th class="num">${t('thOutflow')}</th><th class="num">${t('thBefore')}</th><th class="num">${t('thAfter')}</th></tr></thead>
+        <tbody>${afterPlan.map((r,i)=>`<tr><td>${i?t('dayN',i):t('today')}</td><td class="num">${fmt(r.inflow)}<span class="flowbar in" aria-hidden="true"><span style="width:${Math.round((r.inflow/maxFlow)*100)}%"></span></span></td><td class="num">${fmt(r.collect)}</td><td class="num">${fmt(r.outflow)}<span class="flowbar out" aria-hidden="true"><span style="width:${Math.round((r.outflow/maxFlow)*100)}%"></span></span></td><td class="num">${fmt(beforePlan[i].cash)}</td><td class="num ${r.cash<state.reserve?'negative':''}"><b>${fmt(r.cash)}</b></td></tr>`).join('')}</tbody>
+      </table>
+    </div>`;
+
+  $('obligations').innerHTML=`<table>
+    <thead><tr><th>${t('thExpense')}</th><th>${t('thDue')}</th><th class="num">${t('thAmount')}</th></tr></thead>
+    <tbody>${state.bills.map((r,i)=>{
+      const lbl=I18N[lang].bills[r.name]||r.name;
+      const dayOpts=Array.from({length:7},(_,idx)=>{const d=idx+1;return `<option value="${d}"${r.day===d?' selected':''}>${t('dayN',d)}</option>`}).join('');
+      return `<tr><td><b>${esc(lbl)}</b></td><td><select aria-label="${esc(lbl)} ${esc(t('thDue'))}" style="width:110px" onchange="editBill(${i},'day',this.value)">${dayOpts}</select></td><td class="num"><input aria-label="${esc(lbl)} ${esc(t('thAmount'))}" type="number" min="0" max="1000000" step="100" value="${r.amount}" style="width:108px;text-align:right" onchange="editBill(${i},'amount',this.value)"></td></tr>`;
+    }).join('')}</tbody>
+  </table>`;
+
+  economics();
+  renderAssistant();
+  animateMetrics();
+}
+
+function editBill(i,k,v){
+  if(!state.bills[i])return;
+  if(k==='day')state.bills[i].day=Math.min(7,Math.max(1,Math.round(Number(v)||1)));
+  else state.bills[i].amount=Math.min(1000000,Math.max(0,Math.round(Number(v)||0)));
+  persist();
+  renderAll();
+  toast(t('toastBillUpdated'));
+}
+
+function editStock(i,k,v){
+  state.stock[i][k]=Math.min(k==='qty'?10000:1000,Math.max(0,Math.floor(Number(v)||0)));
+  persist();
+  renderAll();
+  toast(t('toastInvUpdated'));
+}
+
+function confirmPurchase(){
+  let p=planner();
+  if(!p.spent)return;
+  if(!confirm(t('confirmBuy',fmt(p.spent))))return;
+  for(const r of p.rows)state.stock[r.i].qty+=r.buy;
+  state.cash-=p.spent;
+  state.purchases.push({stamp:new Date().toISOString(),amount:p.spent,items:p.rows.filter(r=>r.buy).map(r=>({name:r.name,quantity:r.buy}))});
+  persist();
+  renderAll();
+  toast(t('toastBuyDone'));
+}
+
+function entryKind(){$('dueWrap').style.display=$('kind').value==='payment'?'none':''}
+
+const PAY_RE=/জমা|পরিশোধ|দিলেন|দিল|দিয়েছে|দিয়েছে|দিছে|দিসে|পেমেন্ট|ফেরত|payment|paid|repay|deposit|returned/i;
+const TX_RE=/বাকি|জমা|পরিশোধ|দিলেন|দিল|দিয়েছে|দিয়েছে|দিছে|দিসে|পেমেন্ট|ফেরত|baki|due|credit|payment|paid|repay|deposit|returned/i;
+
+function extractTx(raw){
+  const s=bn(String(raw||'').trim()).replace(/\s+/g,' ');
+  if(!s)return {err:'errNum'};
+  let m=s.match(/(?:৳|টাকা|taka|tk\.?|bdt)\s*(\d[\d,]*)|(\d[\d,]*)\s*(?:টাকা|৳|taka|tk\.?|bdt)/i);
+  if(!m)m=s.match(/(\d[\d,]*)/);
+  if(!m)return {err:'errNum'};
+  const amount=Number((m[1]||m[2]||'').replace(/,/g,''));
+  if(!Number.isInteger(amount)||amount<=0)return {err:'errNum'};
+  let name=s.slice(0,m.index).trim()
+    .replace(/^(?:record|add|লিখুন|এন্ট্রি)[:\s-]+/i,'')
+    .replace(/[\s,:;—–-]+$/,'')
+    .trim();
+  if(!name){
+    name=s.slice(m.index+m[0].length).trim()
+      .replace(new RegExp(TX_RE.source,'gi'),'')
+      .replace(/^(?:৳|টাকা|taka|tk\.?|bdt|from|by|of|কে|থেকে|এর)[\s,:;-]+/i,'')
+      .replace(/[\s,:;—–-]+$/,'')
+      .trim();
+  }
+  if(!name)return {err:'errName'};
+  return {
+    name:name.slice(0,60),
+    amount,
+    kind:PAY_RE.test(s)?'payment':'credit',
+    hasCue:TX_RE.test(s)
+  };
+}
+
+function parseEntry(){
+  const res=extractTx($('voiceInput').value);
+  if(res.err){$('entryStatus').textContent=t(res.err);return}
+  $('customer').value=res.name;
+  $('amount').value=res.amount;
+  $('kind').value=res.kind;
+  entryKind();
+  $('entryStatus').textContent=t('okExtract');
+}
+
+function voice(){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const btn=$('voiceBtn');
+  if(!R){toast(t('toastNoSpeech'));return}
+  try{
+    let r=new R();
+    r.lang='bn-BD';
+    if(btn)btn.classList.add('listening');
+    r.onresult=e=>{$('voiceInput').value=e.results[0][0].transcript;parseEntry()};
+    r.onerror=()=>toast(t('toastMicErr'));
+    r.onend=()=>{if(btn)btn.classList.remove('listening')};
+    r.start();
+    toast(t('toastListening'));
+  }catch{
+    if(btn)btn.classList.remove('listening');
+    toast(t('toastSpeechErr'));
+  }
+}
+
+function fillPayment(i){
+  let c=balances()[i];
+  if(!c)return;
+  $('customer').value=c.name;
+  $('amount').value=c.balance;
+  $('kind').value='payment';
+  entryKind();
+  $('amount').focus();
+}
+
+function saveEntry(e){
+  e.preventDefault();
+  let name=$('customer').value.trim(),amount=Number($('amount').value),type=$('kind').value;
+  if(!name||!Number.isInteger(amount)||amount<=0||amount>1000000){
+    $('entryStatus').textContent=t('errValid');
+    return;
+  }
+  let alias={'rahim':'রহিম','karim':'করিম','salma':'সালমা','mina':'মিনা'};
+  name=alias[name.toLowerCase()]||name;
+  let matched=balances().find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(matched)name=matched.name;
+  if(type==='payment'&&(!matched||amount>matched.balance)){
+    $('entryStatus').textContent=t('errOverpay');
+    return;
+  }
+  const id=Date.now();
+  lastEntryId=id;
+  state.entries.push({id,name,type,amount,due:Number($('due').value),stamp:new Date().toLocaleDateString('en-GB')});
+  if(type==='payment')state.cash+=amount;
+  persist();
+  $('entryForm').reset();
+  $('voiceInput').value='';
+  entryKind();
+  $('entryStatus').textContent=t('okSaved');
+  renderAll();
+  toast(type==='payment'?t('toastPaySaved'):t('toastCreditSaved'));
+}
+
+function economics(){
+  let n=cap($('paid').value),p=cap($('price').value),v=cap($('cost').value),f=cap($('fixed').value);
+  const rev=n*p,varTot=n*v,surplus=n*(p-v)-f;
+  const totalScale=Math.max(1,rev,varTot+f);
+  const varPct=Math.round((varTot/totalScale)*100);
+  const fixPct=Math.round((f/totalScale)*100);
+  const surPct=surplus>0?Math.max(0,100-varPct-fixPct):0;
+  $('economics').innerHTML=`<div class="listrow"><span>${t('econRev')}</span><b>${fmt(rev)}</b></div>
+    <div class="listrow"><span>${t('econSur')}</span><b class="${surplus<0?'negative':'positive'}">${fmt(surplus)}</b></div>
+    <div class="listrow"><span>${t('econBe')}</span><b>${p>v?nfmt(Math.ceil(f/(p-v)).toLocaleString()):t('econNo')}</b></div>
+    <div class="econ-vis">
+      <div class="econ-bar" aria-hidden="true">
+        <span class="econ-var" style="width:${varPct}%"></span>
+        <span class="econ-fix" style="width:${fixPct}%"></span>
+        ${surplus>=0?`<span class="econ-sur" style="width:${surPct}%"></span>`:`<span class="econ-def" style="width:${Math.min(100,Math.round((Math.abs(surplus)/totalScale)*100))}%"></span>`}
+      </div>
+      <div class="seg-legend">
+        <span><i style="background:#c98a35"></i>${t('econVar')}</span>
+        <span><i style="background:#667f73"></i>${t('econFix')}</span>
+        <span><i style="background:${surplus>=0?'#176b4b':'#b9423a'}"></i>${surplus>=0?t('econSurLbl'):t('econDefLbl')}</span>
+      </div>
+    </div>`;
+}
+
+function download(name,body,type){
+  let a=document.createElement('a');
+  let url=URL.createObjectURL(new Blob([body],{type}));
+  a.href=url;
+  a.download=name;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),500);
+}
+
+function downloadData(){download('dokanmind-demo.json',JSON.stringify(state,null,2),'application/json')}
+
+function exportPlan(){
+  let p=planner();
+  if(!p.spent)return;
+  download('dokanmind-purchase.csv','Product,Unit,Quantity,Unit cost,Total\n'+p.rows.filter(r=>r.buy).map(r=>[r.name,r.unit,r.buy,r.cost,r.buy*r.cost].join(',')).join('\n'),'text/csv');
+}
+
+function resetDemo(){
+  if(!confirm(t('confirmReset')))return;
+  state=initial();
+  aiMessages=[];
+  aiTyping=false;
+  prevMetrics.clear();
+  persist();
+  $('entryForm').reset();
+  $('voiceInput').value='';
+  $('entryStatus').textContent='';
+  entryKind();
+  go('overview');
+  toast(t('toastReset'));
+}
+
+/* AI Conversation Engine (live shop-aware, bilingual EN/BN) */
+const aiBotSvg='<svg viewBox="0 0 64 64" fill="none"><polyline points="18,26 25,13.5 39,13.5 46,26" stroke="currentColor" stroke-width="2.6" stroke-linejoin="miter"/><polyline points="22.6,26 27.6,17.2 36.4,17.2 41.4,26" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter"/><rect x="10.5" y="25" width="43" height="7" rx="1" fill="currentColor"/><path d="M15.5 31.5 L20.5 48 Q21.5 51 24.8 51 H39.2 Q42.5 51 43.5 48 L48.5 31.5" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><circle cx="26.2" cy="40.4" r="3.1" fill="currentColor"/><circle cx="25.1" cy="39.3" r="1.05" fill="#d4f1e8"/><circle cx="37.8" cy="40.4" r="3.1" fill="currentColor"/><circle cx="36.7" cy="39.3" r="1.05" fill="#d4f1e8"/><path d="M28.6 44.5 Q32 47.8 35.4 44.5" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>';
+
+function aiTime(){
+  const d=new Date();
+  const hh=String(d.getHours()).padStart(2,'0'),mm=String(d.getMinutes()).padStart(2,'0');
+  return nfmt(`${hh}:${mm}`);
+}
+
+function buildWelcome(){
+  const p=planner(),dues=totalDue(),atRisk=state.stock.filter(x=>x.daily>0&&x.qty/x.daily<2).length;
+  if(lang==='bn'){
+    return {
+      role:'bot',
+      welcome:true,
+      html:`<p>আসসালামু আলাইকুম, রহমান! আমি <b>দোকানমাইন্ড বুদ্ধিমান সহকারী</b>। আপনার দোকানের তাৎক্ষণিক হিসাব অনুযায়ী:</p>
+        <ul>
+          <li>হাতে নগদ: <b>${fmt(state.cash)}</b> · বাকি পাওনা: <b>${fmt(dues)}</b></li>
+          <li>আজকের নিরাপদ ক্রয় সীমা: <b>${fmt(p.limit)}</b> (সংরক্ষিত নগদ ${fmt(state.reserve)} সুরক্ষিত রেখে)</li>
+          <li>কম মজুতের পণ্য: <b>${nfmt(atRisk)}টি</b></li>
+        </ul>
+        <p>নিচের যেকোনো প্রশ্ন বাছাই করুন অথবা বাংলা কিংবা ইংরেজিতে জিজ্ঞাসা করুন।</p>`,
+      actions:[{label:t('reviewPlan'),tab:'inventory'},{label:t('openLedger'),tab:'ledger'}],
+      time:aiTime()
+    };
+  }
+  return {
+    role:'bot',
+    welcome:true,
+    html:`<p>Good morning, Rahman! I'm <b>DokanMind AI Assistant</b>. Based on your live shop snapshot:</p>
+      <ul>
+        <li>Cash on hand: <b>${fmt(state.cash)}</b> · Customer dues: <b>${fmt(dues)}</b></li>
+        <li>Safe restock ceiling today: <b>${fmt(p.limit)}</b> (protecting your ${fmt(state.reserve)} reserve)</li>
+        <li>Low-stock items (&lt;2 days): <b>${atRisk}</b></li>
+      </ul>
+      <p>Pick a quick question below or ask me anything in English or Bangla.</p>`,
+    actions:[{label:t('reviewPlan'),tab:'inventory'},{label:t('openLedger'),tab:'ledger'}],
+    time:aiTime()
+  };
+}
+
+function prefillTx(sentence){
+  go('ledger');
+  const inp=$('voiceInput');
+  if(inp){inp.value=sentence;parseEntry();inp.focus()}
+}
+
+function answerAssistant(raw){
+  const q=raw.trim();
+  const ql=q.toLowerCase();
+  const isBn=lang==='bn'||/[\u0980-\u09FF]/.test(q);
+  const f=n=>'৳'+(isBn?toBnNum(Math.round(n).toLocaleString('en-US')):Math.round(n).toLocaleString('en-US'));
+  const nf=v=>isBn?toBnNum(v):String(v);
+  const p=planner(),bals=balances(),dues=bals.reduce((s,x)=>s+x.balance,0);
+  const baseFc=forecast(),afterFc=forecast(p.spent);
+  const minDay=baseFc.reduce((m,r)=>r.cash<m.cash?r:m,baseFc[0]);
+  const lowItems=state.stock.filter(x=>x.daily>0&&x.qty/x.daily<2).sort((a,b)=>(a.qty/a.daily)-(b.qty/b.daily));
+  const buyItems=p.rows.filter(r=>r.buy>0);
+  const pName=r=>isBn?r.bn:r.name;
+  const uName=u=>I18N[isBn?'bn':'en'].units[u]||u;
+
+  // 1. Check if user typed a transaction sentence (e.g., রহিম ৫০০ টাকা জমা / Abdul Karim ৳500 paid / রহিম ৬৮০ বাকি)
+  const txParsed=extractTx(q);
+  const isQuestion=/\?|what|why|who|which|how|when|days?\b|কী|কিভাবে|কে\b|কেন|কোন|কত|হবে|দিন/i.test(q);
+  if(!isQuestion&&!txParsed.err&&txParsed.hasCue&&(txParsed.amount>=10||/৳|টাকা|taka|tk\.?|bdt/i.test(q))){
+    const cleanTx=q.replace(/^(?:record|add|লিখুন|এন্ট্রি)[:\s-]*/i,'').trim();
+    return {
+      html:isBn
+        ? `<p>আমি একটি লেনদেনের বাক্য শনাক্ত করেছি: <b>${esc(cleanTx)}</b>।</p><p>বাকি খাতায় এটি যাচাই করে সংরক্ষণ করতে নিচের বাটনে ক্লিক করুন।</p>`
+        : `<p>I detected a transaction entry: <b>${esc(cleanTx)}</b>.</p><p>Click below to pre-fill and review it safely in the Baki ledger before saving.</p>`,
+      actions:[{label:isBn?'বাকি খাতায় পূরণ করুন →':'Pre-fill in Baki ledger →',tx:cleanTx}]
+    };
+  }
+
+  // 2. Specific customer lookup
+  const aliasMap={rahim:'রহিম',karim:'করিম',salma:'সালমা',mina:'মিনা'};
+  let targetCust=bals.find(c=>ql.includes(c.name.toLowerCase()));
+  if(!targetCust){
+    for(const [enN,bnN] of Object.entries(aliasMap)){
+      if(ql.includes(enN)){targetCust=bals.find(c=>c.name===bnN);break}
+    }
+  }
+  if(targetCust){
+    const dueDay=Math.min(...targetCust.lots.filter(x=>x.amount>0).map(x=>x.due));
+    return {
+      html:isBn
+        ? `<p><b>${esc(targetCust.name)}</b>-এর কাছে বর্তমানে <b>${f(targetCust.balance)}</b> বাকি আছে (আগামী <b>${nf(dueDay)} দিনের</b> মধ্যে আদায়ের আশা)।</p><p>এই টাকা আদায় হলে আপনার হাতে নগদ বেড়ে <b>${f(state.cash+targetCust.balance)}</b> হবে।</p>`
+        : `<p><b>${esc(targetCust.name)}</b> currently owes <b>${f(targetCust.balance)}</b> (expected in <b>${dueDay} days</b>).</p><p>Collecting this repayment would lift your cash on hand to <b>${f(state.cash+targetCust.balance)}</b>.</p>`,
+      actions:[{label:isBn?'বাকি খাতা খুলুন →':'Open Baki ledger →',tab:'ledger'}]
+    };
+  }
+
+  // 3. Delayed collections / Forecast / Bills / Risk (check before broad baki/buy)
+  if(/delay|forecast|bill|rent|supplier|scenario|risk|collection|দেরি|পূর্বাভাস|বিল|ভাড়া|ঝুঁকি|আদায়/i.test(ql)){
+    const min60=Math.min(...forecast(0,.6).map(x=>x.cash));
+    const min20=Math.min(...forecast(0,.2).map(x=>x.cash));
+    const min0=Math.min(...forecast(0,0).map(x=>x.cash));
+    const safe20=Math.max(0,Math.floor(Math.min(state.cash-state.reserve,min20-state.reserve,state.budget)));
+    const safe0=Math.max(0,Math.floor(Math.min(state.cash-state.reserve,min0-state.reserve,state.budget)));
+    const billList=state.bills.map(b=>`<li><b>${esc(I18N[isBn?'bn':'en'].bills[b.name]||b.name)}</b>: ${f(b.amount)} (${isBn?`দিন ${nf(b.day)}`:`Day ${b.day}`})</li>`).join('');
+    return {
+      html:isBn
+        ? `<p>আদায়ের হার কমলে আপনার ৭ দিনের সর্বনিম্ন নগদ ও নিরাপদ ক্রয় সীমা এভাবে পরিবর্তিত হয়:</p><ul><li>স্বাভাবিক (৬০%): সর্বনিম্ন নগদ <b>${f(min60)}</b></li><li>বিলম্বিত (২০%): সর্বনিম্ন নগদ <b>${f(min20)}</b> · নিরাপদ ক্রয় <b>${f(safe20)}</b></li><li>আদায় নেই (০%): সর্বনিম্ন নগদ <b>${f(min0)}</b> · নিরাপদ ক্রয় <b>${f(safe0)}</b></li></ul><p>আসন্ন নির্ধারিত ব্যয়:</p><ul>${billList}</ul>`
+        : `<p>Here is how collection delays impact your 7-day lowest cash and safe restocking ceiling:</p><ul><li>Normal (60%): lowest cash <b>${f(min60)}</b></li><li>Delayed (20%): lowest cash <b>${f(min20)}</b> · safe buy <b>${f(safe20)}</b></li><li>No collections (0%): lowest cash <b>${f(min0)}</b> · safe buy <b>${f(safe0)}</b></li></ul><p>Scheduled upcoming bills:</p><ul>${billList}</ul>`,
+      actions:[{label:isBn?'নগদ পূর্বাভাস দেখুন →':'View cash forecast →',tab:'forecast'}]
+    };
+  }
+
+  // 4. Why capped / Budget / Cash / Reserve (check before broad purchase)
+  if(/why|cap|limit|budget|cash|reserve|safe|spend|কেন|সীমিত|সীমা|বাজেট|নগদ|রিজার্ভ|সংরক্ষিত|নিরাপদ/i.test(ql)){
+    const dayBills=state.bills.filter(b=>b.day===minDay.day).map(b=>`${I18N[isBn?'bn':'en'].bills[b.name]||b.name} (${f(b.amount)})`).join(', ');
+    return {
+      html:isBn
+        ? `<p>আপনার নিরাপদ ক্রয় সীমা <b>${f(p.limit)}</b> নির্ধারিত হয়েছে নগদ সুরক্ষার কারণে:</p><ul><li>হাতে বর্তমান নগদ: <b>${f(state.cash)}</b></li><li>ন্যূনতম সংরক্ষিত নগদ: <b>${f(state.reserve)}</b></li><li>আগামী ৭ দিনে কেনার আগে সর্বনিম্ন নগদ: <b>${f(p.min)}</b> (${minDay.day?`দিন ${nf(minDay.day)}`:'আজ'}${dayBills?` — ${esc(dayBills)}`:''})</li></ul><p>তাই সংরক্ষিত নগদের নিচে না নেমে সর্বোচ্চ <b>${f(p.limit)}</b> খরচ করা নিরাপদ।</p>`
+        : `<p>Your safe purchase ceiling is <b>${f(p.limit)}</b> to protect your cash buffer:</p><ul><li>Current cash on hand: <b>${f(state.cash)}</b></li><li>Minimum cash reserve: <b>${f(state.reserve)}</b></li><li>Lowest 7-day cash before buying: <b>${f(p.min)}</b> (${minDay.day?`Day ${minDay.day}`:'Today'}${dayBills?` — ${esc(dayBills)}`:''})</li></ul><p>Spending above <b>${f(p.limit)}</b> would dip below your ${f(state.reserve)} reserve.</p>`,
+      actions:[{label:isBn?'বুদ্ধিমান মজুত ক্রয় দেখুন →':'Open Smart restocking →',tab:'inventory'},{label:isBn?'নগদ পূর্বাভাস দেখুন →':'View cash forecast →',tab:'forecast'}]
+    };
+  }
+
+  // 5. Restocking / What to buy today
+  if(/buy|restock|order|purchase|plan|কিনব|কিনবেন|কেনা|স্টক ক্রয়|তালিকা|অর্ডার/i.test(ql)){
+    if(!p.spent){
+      return {
+        html:isBn
+          ? `<p>এই মুহূর্তে নতুন পণ্য না কেনাই নিরাপদ। আপনার নিরাপদ ক্রয় সীমা <b>${f(p.limit)}</b> (সর্বনিম্ন সম্ভাব্য নগদ ${f(p.min)}, সংরক্ষিত নগদ ${f(state.reserve)})।</p><p>আগে বাকি আদায় করলে পণ্য কেনার সক্ষমতা তৈরি হবে।</p>`
+          : `<p>Hold off on new purchases for now — your safe purchase ceiling is <b>${f(p.limit)}</b> (lowest projected cash ${f(p.min)} vs. ${f(state.reserve)} reserve).</p><p>Collecting customer dues first will unlock safe restocking room.</p>`,
+        actions:[{label:isBn?'বাকি খাতা খুলুন →':'Open Baki ledger →',tab:'ledger'},{label:isBn?'নগদ পূর্বাভাস দেখুন →':'View cash forecast →',tab:'forecast'}]
+      };
+    }
+    const listHtml=buyItems.map(r=>`<li><b>${esc(pName(r))}</b>: ${nf(r.buy)} ${uName(r.unit)} (${f(r.buy*r.cost)})</li>`).join('');
+    return {
+      html:isBn
+        ? `<p>আজ আপনার নিরাপদ ক্রয় পরিকল্পনা <b>${f(p.spent)}</b> (মোট ${nf(state.horizon)} দিনের চাহিদা ${f(p.full)})। অগ্রাধিকার অনুযায়ী কিনুন:</p><ul>${listHtml}</ul><p>কেনার পর হাতে নগদ থাকবে <b>${f(state.cash-p.spent)}</b> এবং সংরক্ষিত নগদ সুরক্ষিত থাকবে।</p>`
+        : `<p>Today's safe purchase plan is <b>${f(p.spent)}</b> (out of ${f(p.full)} full ${state.horizon}-day request). Priority items to buy:</p><ul>${listHtml}</ul><p>Cash after purchase will be <b>${f(state.cash-p.spent)}</b> while keeping your ${f(state.reserve)} reserve intact.</p>`,
+      actions:[{label:isBn?'ক্রয় পরিকল্পনা দেখুন →':'Review purchase plan →',tab:'inventory'}]
+    };
+  }
+
+  // 6. Baki / Customer dues
+  if(/baki|due|owe|customer|ledger|debt|বাকি|পাওনা|ক্রেতা|খাতা|কার কাছে/i.test(ql)){
+    const rowsHtml=bals.map(c=>{
+      const dueDay=Math.min(...c.lots.filter(x=>x.amount>0).map(x=>x.due));
+      return `<li><b>${esc(c.name)}</b>: ${f(c.balance)} (${isBn?`${nf(dueDay)} দিনে প্রাপ্য`:`due in ${dueDay}d`})</li>`;
+    }).join('');
+    return {
+      html:bals.length
+        ? (isBn
+          ? `<p>মোট <b>${nf(bals.length)} জন</b> ক্রেতার কাছে <b>${f(dues)}</b> বাকি আছে (এটি হাতে থাকা নগদ নয়):</p><ul>${rowsHtml}</ul><p>বাকি আদায় করে খাতায় জমা লিখলেই আপনার ক্রয় সীমা বেড়ে যাবে।</p>`
+          : `<p>You are owed <b>${f(dues)}</b> across <b>${bals.length} customers</b> (not counted as spendable cash):</p><ul>${rowsHtml}</ul><p>Recording any repayment immediately increases both your cash and safe restock budget.</p>`)
+        : `<p>${t('noDues')}</p>`,
+      actions:[{label:isBn?'বাকি খাতা খুলুন →':'Open Baki ledger →',tab:'ledger'}]
+    };
+  }
+
+  // 7. Low stock / Running out
+  if(/low|stock|out|run|inventory|item|product|কম মজুত|ফুরিয়ে|শেষ|পণ্য|মজুত/i.test(ql)){
+    if(!lowItems.length){
+      return {
+        html:isBn
+          ? `<p>সুখবর! এই মুহূর্তে ২ দিনের কম মজুত আছে এমন কোনো পণ্য নেই।</p>`
+          : `<p>Good news — none of your products currently have less than 2 days of stock remaining.</p>`,
+        actions:[{label:isBn?'সব মজুত দেখুন →':'See all inventory →',tab:'inventory'}]
+      };
+    }
+    const itemsHtml=lowItems.map(r=>`<li><b>${esc(pName(r))}</b>: ${nf(r.qty)} ${uName(r.unit)} (${isBn?`${nf((r.qty/r.daily).toFixed(1))} দিন বাকি`:`${(r.qty/r.daily).toFixed(1)} days left`})</li>`).join('');
+    return {
+      html:isBn
+        ? `<p>এই <b>${nf(lowItems.length)}টি পণ্য</b> ২ দিনের মধ্যে ফুরিয়ে যাওয়ার ঝুঁকিতে আছে:</p><ul>${itemsHtml}</ul>`
+        : `<p>These <b>${lowItems.length} products</b> have under 2 days of stock remaining:</p><ul>${itemsHtml}</ul>`,
+      actions:[{label:isBn?'ক্রয় পরিকল্পনা দেখুন →':'Review purchase plan →',tab:'inventory'}]
+    };
+  }
+
+  // 8. Default / General overview response
+  return {
+    html:isBn
+      ? `<p>আপনার দোকানের তাৎক্ষণিক সারসংক্ষেপ:</p><ul><li>হাতে নগদ: <b>${f(state.cash)}</b> · মোট বাকি: <b>${f(dues)}</b></li><li>নিরাপদ ক্রয় পরিকল্পনা: <b>${f(p.spent)}</b> (পূর্ণ চাহিদা ${f(p.full)})</li><li>ঝুঁকিতে থাকা পণ্য: <b>${nf(lowItems.length)}টি</b></li></ul><p>আপনি নির্দিষ্ট করে জিজ্ঞাসা করতে পারেন—যেমন <i>“আজ কী কী কিনব?”</i>, <i>“রহিমের বাকি কত?”</i> অথবা <i>“বাকি আদায় দেরি হলে কী হবে?”</i></p>`
+      : `<p>Here is your live shop pulse:</p><ul><li>Cash on hand: <b>${f(state.cash)}</b> · Customer dues: <b>${f(dues)}</b></li><li>Safe restock plan: <b>${f(p.spent)}</b> (full demand ${f(p.full)})</li><li>Low-stock products: <b>${lowItems.length}</b></li></ul><p>Try asking <i>“What should I buy today?”</i>, <i>“How much does Rahim owe?”</i>, or <i>“What if collections are delayed?”</i></p>`,
+    actions:[{label:isBn?'ক্রয় পরিকল্পনা →':'Purchase plan →',tab:'inventory'},{label:isBn?'বাকি খাতা →':'Baki ledger →',tab:'ledger'},{label:isBn?'নগদ পূর্বাভাস →':'Cash forecast →',tab:'forecast'}]
+  };
+}
+
+function renderAssistant(){
+  const ctx=$('aiContext'),msgBox=$('aiMessages'),chips=$('aiChips');
+  if(!ctx||!msgBox||!chips)return;
+  const p=planner(),dues=totalDue(),atRisk=state.stock.filter(x=>x.daily>0&&x.qty/x.daily<2).length;
+  ctx.innerHTML=`<span class="ai-stat-pill">${t('mCash')}: <b>${fmt(state.cash)}</b></span>
+    <span class="ai-stat-pill">${t('mDues')}: <b>${fmt(dues)}</b></span>
+    <span class="ai-stat-pill">${t('mLimit')}: <b>${fmt(p.limit)}</b></span>
+    <span class="ai-stat-pill">${t('mLow')}: <b>${nfmt(atRisk)}</b></span>`;
+
+  if(!aiMessages.length||(aiMessages.length===1&&aiMessages[0].welcome)){
+    aiMessages=[buildWelcome()];
+  }
+
+  chips.innerHTML=I18N[lang].aiChips.map(q=>`<button type="button" class="ai-chip" onclick="askQuick('${esc(q).replace(/'/g,'&#39;')}')">${esc(q)}</button>`).join('');
+
+  msgBox.innerHTML=aiMessages.map((m,idx)=>{
+    const acts=m.actions&&m.actions.length
+      ? `<div class="ai-msg-actions">${m.actions.map(a=>a.tx
+          ? `<button type="button" class="secondary small" onclick="prefillTx('${esc(a.tx).replace(/'/g,'&#39;')}')">${esc(a.label)}</button>`
+          : `<button type="button" class="secondary small" onclick="go('${a.tab}')">${esc(a.label)}</button>`).join('')}</div>`
+      : '';
+    if(m.role==='user'){
+      return `<div class="ai-msg user"><div><div class="ai-bubble">${esc(m.text)}</div><div class="ai-time">${m.time}</div></div></div>`;
+    }
+    return `<div class="ai-msg bot"><div class="ai-msg-av" aria-hidden="true">${aiBotSvg}</div><div><div class="ai-bubble">${m.html}${acts}</div><div class="ai-time">${m.time}</div></div></div>`;
+  }).join('')+(aiTyping?`<div class="ai-msg bot"><div class="ai-msg-av" aria-hidden="true">${aiBotSvg}</div><div class="ai-bubble"><span class="ai-typing" aria-label="Typing"><i></i><i></i><i></i></span></div></div>`:'');
+
+  msgBox.scrollTop=msgBox.scrollHeight;
+}
+
+function askQuick(text){
+  const inp=$('aiInput');
+  if(inp)inp.value=text;
+  sendAiMessage();
+}
+
+function sendAiMessage(e){
+  if(e&&e.preventDefault)e.preventDefault();
+  const inp=$('aiInput');
+  if(!inp)return;
+  const text=inp.value.trim();
+  if(!text)return;
+  inp.value='';
+  aiMessages.push({role:'user',text,time:aiTime()});
+  aiTyping=true;
+  renderAssistant();
+  const reply=()=>{
+    const res=answerAssistant(text);
+    aiTyping=false;
+    aiMessages.push({role:'bot',html:res.html,actions:res.actions,time:aiTime()});
+    renderAssistant();
+  };
+  if(reduceMotion())reply();
+  else setTimeout(reply,320);
+}
+
+function clearChat(){
+  aiMessages=[buildWelcome()];
+  aiTyping=false;
+  renderAssistant();
+  toast(t('aiCleared'));
+}
+
+function aiVoice(){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const btn=$('aiMicBtn');
+  if(!R){toast(t('toastNoSpeech'));return}
+  try{
+    let r=new R();
+    r.lang=lang==='bn'?'bn-BD':'en-US';
+    if(btn)btn.classList.add('listening');
+    r.onresult=e=>{const inp=$('aiInput');if(inp){inp.value=e.results[0][0].transcript;sendAiMessage()}};
+    r.onerror=()=>toast(t('toastMicErr'));
+    r.onend=()=>{if(btn)btn.classList.remove('listening')};
+    r.start();
+    toast(t('toastListening'));
+  }catch{
+    if(btn)btn.classList.remove('listening');
+    toast(t('toastSpeechErr'));
+  }
+}
+
+applyI18n();
+go('overview');
+</script>
+</body>
+</html>
