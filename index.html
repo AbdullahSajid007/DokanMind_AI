@@ -1265,7 +1265,7 @@ body.on-assistant .toast{bottom:24px}
     <section id="ledger" class="view" hidden>
       <div class="heading">
         <div>
-          <div class="eyebrow" data-i18n="lgEyebrow">BakiSense · Credit ledger</div>
+          <div class="eyebrow" data-i18n="lgEyebrow">DokanMind · Due ledger</div>
           <h1 data-i18n="lgTitle">Know who owes you.</h1>
           <p class="muted" data-i18n="lgSub">Record dues and repayments in Bangla or English, then see your actual spendable cash.</p>
         </div>
@@ -1288,7 +1288,7 @@ body.on-assistant .toast{bottom:24px}
           <form id="entryForm" onsubmit="saveEntry(event)">
             <div class="formgrid">
               <div><label for="customer" data-i18n="lblCustomer">Customer name</label><input id="customer" required maxlength="60" placeholder="Rahim / রহিম"></div>
-              <div><label for="kind" data-i18n="lblKind">Transaction type</label><select id="kind" onchange="entryKind()"><option value="credit" data-i18n="optCredit">Credit sale (বাকি)</option><option value="payment" data-i18n="optPayment">Repayment (জমা)</option></select></div>
+              <div><label for="kind" data-i18n="lblKind">Transaction type</label><select id="kind" onchange="entryKind()"><option value="credit" data-i18n="optCredit">Credit sale (Due)</option><option value="payment" data-i18n="optPayment">Repayment (Paid)</option></select></div>
               <div><label for="amount" data-i18n="lblAmount">Amount (৳)</label><input id="amount" type="number" min="1" max="1000000" step="1" required></div>
               <div id="dueWrap"><label for="due" data-i18n="lblDue">Expected repayment in</label><select id="due"><option value="3" data-i18n="opt3d">3 days</option><option value="7" selected data-i18n="opt7d">7 days</option><option value="14" data-i18n="opt14d">14 days</option></select></div>
             </div>
@@ -1413,7 +1413,7 @@ body.on-assistant .toast{bottom:24px}
         <div>
           <div class="eyebrow" data-i18n="aiEyebrow">DokanMind · AI Assistant</div>
           <h1 data-i18n="aiTitle">Ask DokanMind AI</h1>
-          <p class="muted" data-i18n="aiSub">Chat in English or Bangla about your cash, baki dues, stock, and safe restocking.</p>
+          <p class="muted" data-i18n="aiSub">Chat in English or Bangla about your cash, customer dues, stock, and safe restocking.</p>
         </div>
         <div class="actions">
           <button type="button" class="secondary small" onclick="go(prevTab||'overview')" data-i18n="aiBack">← Back</button>
@@ -1437,7 +1437,7 @@ body.on-assistant .toast{bottom:24px}
         <div id="aiMessages" class="ai-messages" role="log" aria-live="polite"></div>
         <div id="aiChips" class="ai-chips"></div>
         <form id="aiForm" class="ai-composer" onsubmit="sendAiMessage(event)">
-          <input id="aiInput" autocomplete="off" placeholder="Ask about restocking, baki dues, cash reserve, or bills…" aria-label="Message DokanMind AI">
+          <input id="aiInput" autocomplete="off" placeholder="Ask about restocking, customer dues, cash reserve, or bills…" aria-label="Message DokanMind AI">
           <button type="button" id="aiMicBtn" class="secondary ai-mic" onclick="aiVoice()" title="Speak Bangla" aria-label="Speak Bangla"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg></button>
           <button type="submit" data-i18n="aiSend">Send →</button>
         </form>
@@ -1485,7 +1485,7 @@ const I18N={
     demoMode:'Demo mode',
     exportData:'Export data',
     resetDemo:'Reset demo',
-    nav:{overview:'Overview',inventory:'Smart restocking',ledger:'Baki ledger',forecast:'Cash forecast',assistant:'AI Assistant',pitch:'Competition brief'},
+    nav:{overview:'Overview',inventory:'Smart restocking',ledger:'Due ledger',forecast:'Cash forecast',assistant:'AI Assistant',pitch:'Competition brief'},
     ovEyebrow:'Your shop, one clear picture',
     ovTitle:'Good morning, Rahman.',
     ovSub:"Know what to buy, what you're owed, and what cash you can safely spend.",
@@ -1505,7 +1505,7 @@ const I18N={
     btnViewForecast:'View cash forecast',
     invSnapTitle:'Inventory snapshot',
     invSnapSub:'Edit stock and recent daily demand estimates to test your shop scenario.',
-    lgEyebrow:'BakiSense · Credit ledger',
+    lgEyebrow:'DokanMind · Due ledger',
     lgTitle:'Know who owes you.',
     lgSub:'Record dues and repayments in Bangla or English, then see your actual spendable cash.',
     quickEntryTitle:'Bangla quick entry',
@@ -1517,8 +1517,8 @@ const I18N={
     reviewTx:'Review transaction',
     lblCustomer:'Customer name',
     lblKind:'Transaction type',
-    optCredit:'Credit sale (বাকি)',
-    optPayment:'Repayment (জমা)',
+    optCredit:'Credit sale (Due)',
+    optPayment:'Repayment (Paid)',
     lblAmount:'Amount (৳)',
     lblDue:'Expected repayment in',
     btnSave:'Confirm & save',
@@ -1623,7 +1623,7 @@ const I18N={
     confirmNote:'Confirmation simulates an actual cash purchase: inventory increases and cash decreases. It does not place a real supplier order.',
     thStock:'Stock',thDaily:'Daily demand',thCov:'Coverage',
     daysUnit:d=>`${d} days`,noDemand:'No demand',
-    mOutBaki:'Outstanding baki',mOutBakiHint:'Not included in cash',
+    mOutBaki:'Outstanding dues',mOutBakiHint:'Not included in cash',
     mCashRepayHint:'Repayments add cash',
     mDue7:'Due in next 7 days',mDue7Hint:'Before scenario discount',
     mRepaid:'Recorded repayments',mRepaidHint:'Since demo opening',
@@ -1649,7 +1649,7 @@ const I18N={
     okExtract:'Review the extracted fields before saving.',
     toastNoSpeech:'Speech recognition unavailable. Type Bangla instead.',
     toastMicErr:'Microphone or speech service unavailable. Type instead.',
-    toastListening:'Listening… say customer, amount, and baki or payment.',
+    toastListening:'Listening… say customer, amount, and due or payment.',
     toastSpeechErr:'Speech unavailable. Type instead.',
     errValid:'Enter a valid name and whole-taka amount.',
     errOverpay:'Payment exceeds outstanding balance or customer not found.',
@@ -1663,17 +1663,17 @@ const I18N={
     sideExpand:'Expand sidebar',
     aiEyebrow:'DokanMind · AI Assistant',
     aiTitle:'Ask DokanMind AI',
-    aiSub:'Chat in English or Bangla about your cash, baki dues, stock, and safe restocking.',
+    aiSub:'Chat in English or Bangla about your cash, customer dues, stock, and safe restocking.',
     aiBack:'← Back',
     aiClear:'Clear chat',
     aiBotName:'DokanMind Assistant',
     aiBotStatus:'Connected to live shop snapshot · EN & বাংলা',
     aiLive:'Live data',
     aiSend:'Send →',
-    aiPlaceholder:'Ask about restocking, baki dues, cash reserve, or bills…',
+    aiPlaceholder:'Ask about restocking, customer dues, cash reserve, or bills…',
     aiNote:'Local shop-aware assistant powered by your live workspace data. No external API keys or customer data leave this device.',
     aiFabTip:'Ask DokanMind AI',
-    aiChips:['What should I buy today?','Who owes me baki?','Why is my purchase budget capped?','What if collections are delayed?','Which items are running low?'],
+    aiChips:['What should I buy today?','Who owes me dues?','Why is my purchase budget capped?','What if collections are delayed?','Which items are running low?'],
     aiCleared:'Conversation cleared.',
     docTitle:'DokanMind AI — Cash-aware retail intelligence',
     custPlaceholder:'Rahim / রহিম',
@@ -2752,8 +2752,8 @@ function answerAssistant(raw){
     return {
       html:isBn
         ? `<p>আমি একটি লেনদেনের বাক্য শনাক্ত করেছি: <b>${esc(cleanTx)}</b>।</p><p>বাকি খাতায় এটি যাচাই করে সংরক্ষণ করতে নিচের বাটনে ক্লিক করুন।</p>`
-        : `<p>I detected a transaction entry: <b>${esc(cleanTx)}</b>.</p><p>Click below to pre-fill and review it safely in the Baki ledger before saving.</p>`,
-      actions:[{label:isBn?'বাকি খাতায় পূরণ করুন →':'Pre-fill in Baki ledger →',tx:cleanTx}]
+        : `<p>I detected a transaction entry: <b>${esc(cleanTx)}</b>.</p><p>Click below to pre-fill and review it safely in the Due ledger before saving.</p>`,
+      actions:[{label:isBn?'বাকি খাতায় পূরণ করুন →':'Pre-fill in Due ledger →',tx:cleanTx}]
     };
   }
 
@@ -2771,7 +2771,7 @@ function answerAssistant(raw){
       html:isBn
         ? `<p><b>${esc(targetCust.name)}</b>-এর কাছে বর্তমানে <b>${f(targetCust.balance)}</b> বাকি আছে (আগামী <b>${nf(dueDay)} দিনের</b> মধ্যে আদায়ের আশা)।</p><p>এই টাকা আদায় হলে আপনার হাতে নগদ বেড়ে <b>${f(state.cash+targetCust.balance)}</b> হবে।</p>`
         : `<p><b>${esc(targetCust.name)}</b> currently owes <b>${f(targetCust.balance)}</b> (expected in <b>${dueDay} days</b>).</p><p>Collecting this repayment would lift your cash on hand to <b>${f(state.cash+targetCust.balance)}</b>.</p>`,
-      actions:[{label:isBn?'বাকি খাতা খুলুন →':'Open Baki ledger →',tab:'ledger'}]
+      actions:[{label:isBn?'বাকি খাতা খুলুন →':'Open Due ledger →',tab:'ledger'}]
     };
   }
 
@@ -2809,7 +2809,7 @@ function answerAssistant(raw){
         html:isBn
           ? `<p>এই মুহূর্তে নতুন পণ্য না কেনাই নিরাপদ। আপনার নিরাপদ ক্রয় সীমা <b>${f(p.limit)}</b> (সর্বনিম্ন সম্ভাব্য নগদ ${f(p.min)}, সংরক্ষিত নগদ ${f(state.reserve)})।</p><p>আগে বাকি আদায় করলে পণ্য কেনার সক্ষমতা তৈরি হবে।</p>`
           : `<p>Hold off on new purchases for now — your safe purchase ceiling is <b>${f(p.limit)}</b> (lowest projected cash ${f(p.min)} vs. ${f(state.reserve)} reserve).</p><p>Collecting customer dues first will unlock safe restocking room.</p>`,
-        actions:[{label:isBn?'বাকি খাতা খুলুন →':'Open Baki ledger →',tab:'ledger'},{label:isBn?'নগদ পূর্বাভাস দেখুন →':'View cash forecast →',tab:'forecast'}]
+        actions:[{label:isBn?'বাকি খাতা খুলুন →':'Open Due ledger →',tab:'ledger'},{label:isBn?'নগদ পূর্বাভাস দেখুন →':'View cash forecast →',tab:'forecast'}]
       };
     }
     const listHtml=buyItems.map(r=>`<li><b>${esc(pName(r))}</b>: ${nf(r.buy)} ${uName(r.unit)} (${f(r.buy*r.cost)})</li>`).join('');
@@ -2833,7 +2833,7 @@ function answerAssistant(raw){
           ? `<p>মোট <b>${nf(bals.length)} জন</b> ক্রেতার কাছে <b>${f(dues)}</b> বাকি আছে (এটি হাতে থাকা নগদ নয়):</p><ul>${rowsHtml}</ul><p>বাকি আদায় করে খাতায় জমা লিখলেই আপনার ক্রয় সীমা বেড়ে যাবে।</p>`
           : `<p>You are owed <b>${f(dues)}</b> across <b>${bals.length} customers</b> (not counted as spendable cash):</p><ul>${rowsHtml}</ul><p>Recording any repayment immediately increases both your cash and safe restock budget.</p>`)
         : `<p>${t('noDues')}</p>`,
-      actions:[{label:isBn?'বাকি খাতা খুলুন →':'Open Baki ledger →',tab:'ledger'}]
+      actions:[{label:isBn?'বাকি খাতা খুলুন →':'Open Due ledger →',tab:'ledger'}]
     };
   }
 
@@ -2861,7 +2861,7 @@ function answerAssistant(raw){
     html:isBn
       ? `<p>আপনার দোকানের তাৎক্ষণিক সারসংক্ষেপ:</p><ul><li>হাতে নগদ: <b>${f(state.cash)}</b> · মোট বাকি: <b>${f(dues)}</b></li><li>নিরাপদ ক্রয় পরিকল্পনা: <b>${f(p.spent)}</b> (পূর্ণ চাহিদা ${f(p.full)})</li><li>ঝুঁকিতে থাকা পণ্য: <b>${nf(lowItems.length)}টি</b></li></ul><p>আপনি নির্দিষ্ট করে জিজ্ঞাসা করতে পারেন—যেমন <i>“আজ কী কী কিনব?”</i>, <i>“রহিমের বাকি কত?”</i> অথবা <i>“বাকি আদায় দেরি হলে কী হবে?”</i></p>`
       : `<p>Here is your live shop pulse:</p><ul><li>Cash on hand: <b>${f(state.cash)}</b> · Customer dues: <b>${f(dues)}</b></li><li>Safe restock plan: <b>${f(p.spent)}</b> (full demand ${f(p.full)})</li><li>Low-stock products: <b>${lowItems.length}</b></li></ul><p>Try asking <i>“What should I buy today?”</i>, <i>“How much does Rahim owe?”</i>, or <i>“What if collections are delayed?”</i></p>`,
-    actions:[{label:isBn?'ক্রয় পরিকল্পনা →':'Purchase plan →',tab:'inventory'},{label:isBn?'বাকি খাতা →':'Baki ledger →',tab:'ledger'},{label:isBn?'নগদ পূর্বাভাস →':'Cash forecast →',tab:'forecast'}]
+    actions:[{label:isBn?'ক্রয় পরিকল্পনা →':'Purchase plan →',tab:'inventory'},{label:isBn?'বাকি খাতা →':'Due ledger →',tab:'ledger'},{label:isBn?'নগদ পূর্বাভাস →':'Cash forecast →',tab:'forecast'}]
   };
 }
 
